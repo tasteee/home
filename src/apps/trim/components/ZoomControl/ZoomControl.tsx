@@ -15,10 +15,6 @@ export const ZoomControl = (props: ZoomControlPropsT) => {
 
 	return (
 		<div class='zoom-control'>
-			<z-text size='xs' color='muted'>
-				Zoom
-			</z-text>
-
 			<z-button kind='ghost' size='sm' is-icon aria-label='Zoom out' prop:isDisabled={isZoomedOut()} onClick={zoomOut}>
 				<Icon name='zoom-out' />
 			</z-button>

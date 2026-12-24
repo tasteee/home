@@ -1,5 +1,5 @@
 import './speed-control.css'
-import { For } from 'solid-js'
+import { For, createSignal } from 'solid-js'
 import type { TrimSessionT } from '../../state/createTrimSession'
 
 type SpeedControlPropsT = {
@@ -8,47 +8,47 @@ type SpeedControlPropsT = {
 
 const PLAYBACK_RATES = [0.25, 0.5, 1, 2, 5]
 
-type ToggleGroupElementT = HTMLElement & { value: string[] }
-
+// Shows the current speed. Clicking it offers the others in
+// a row, slowest to fastest.
 export const SpeedControl = (props: SpeedControlPropsT) => {
-	const selectedValues = () => [String(props.session.playbackRate())]
+	const [isOpen, setIsOpen] = createSignal(false)
+	const currentRate = () => props.session.playbackRate()
+	const otherRates = () => PLAYBACK_RATES.filter((rate) => rate !== currentRate())
+	const handleToggle = (event: CustomEvent<{ open: boolean }>) => setIsOpen(event.detail.open)
 
-	const handleChange = (event: CustomEvent<{ value?: string }>) => {
-		const nextValue = event.detail.value
-		const isCleared = nextValue === undefined
-
-		// Pressing the current speed would switch it off, but
-		// there is always a speed.
-		if (isCleared) {
-			const groupElement = event.currentTarget as ToggleGroupElementT
-			groupElement.value = selectedValues()
-			return
-		}
-
-		props.session.setPlaybackRate(Number(nextValue))
+	const chooseRate = (rate: number) => {
+		setIsOpen(false)
+		props.session.setPlaybackRate(rate)
 	}
 
 	return (
-		<div class='speed-control'>
-			<z-text size='xs' color='muted'>
-				Speed
-			</z-text>
-
-			<z-toggle-button-group
-				size='sm'
+		<z-popover
+			class='speed-control'
+			placement='bottom'
+			aria-label='Playback speed'
+			prop:isOpen={isOpen()}
+			on:toggle={handleToggle}
+		>
+			<z-button
+				slot='trigger'
+				class='speed-control-trigger'
 				kind='outline'
-				aria-label='Playback speed'
-				prop:value={selectedValues()}
-				on:change={handleChange}
+				size='sm'
+				is-full-width
+				aria-label={`Playback speed, ${currentRate()}×`}
 			>
-				<For each={PLAYBACK_RATES}>
+				{currentRate()}×
+			</z-button>
+
+			<div class='speed-control-options'>
+				<For each={otherRates()}>
 					{(rate) => (
-						<z-toggle-button-group-item class='speed-control-item' value={String(rate)}>
+						<z-button kind='ghost' size='sm' onClick={() => chooseRate(rate)}>
 							{rate}×
-						</z-toggle-button-group-item>
+						</z-button>
 					)}
 				</For>
-			</z-toggle-button-group>
-		</div>
+			</div>
+		</z-popover>
 	)
 }

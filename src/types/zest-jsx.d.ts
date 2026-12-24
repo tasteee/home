@@ -17,12 +17,10 @@ type ZestIntrinsicElementsT = {
 	'z-heading': ZestElementAttributesT
 	'z-menu': ZestElementAttributesT
 	'z-menu-item': ZestElementAttributesT
+	'z-popover': ZestElementAttributesT
 	'z-progress': ZestElementAttributesT
 	'z-sheet': ZestElementAttributesT
 	'z-slider': ZestElementAttributesT
-	'z-text': ZestElementAttributesT
-	'z-toggle-button-group': ZestElementAttributesT
-	'z-toggle-button-group-item': ZestElementAttributesT
 }
 
 // TS only merges new tags into an existing interface.

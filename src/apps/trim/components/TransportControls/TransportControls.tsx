@@ -2,6 +2,7 @@ import './transport-controls.css'
 import { Icon } from '../../../../components/icon/Icon'
 import type { TrimSessionT } from '../../state/createTrimSession'
 import { MarkerControl } from '../MarkerControl/MarkerControl'
+import { SpeedControl } from '../SpeedControl/SpeedControl'
 
 type TransportControlsPropsT = {
 	session: TrimSessionT
@@ -10,8 +11,7 @@ type TransportControlsPropsT = {
 export const TransportControls = (props: TransportControlsPropsT) => {
 	const playIconName = () => (props.session.isPlaying() ? 'pause' : 'play')
 	const playLabel = () => (props.session.isPlaying() ? 'Pause' : 'Play')
-	const stepBack = () => props.session.stepFrames(-1)
-	const stepForward = () => props.session.stepFrames(1)
+	const goToClipStart = () => props.session.jumpTo(props.session.startTime() ?? 0)
 
 	return (
 		<div class='transport-controls'>
@@ -24,9 +24,11 @@ export const TransportControls = (props: TransportControlsPropsT) => {
 			/>
 
 			<div class='transport-controls-playback'>
-				<z-button kind='ghost' size='sm' is-icon aria-label='Back one frame' onClick={stepBack}>
-					<Icon name='step-back' />
-				</z-button>
+				<div class='transport-controls-side'>
+					<z-button kind='ghost' size='sm' is-icon aria-label='Back to start' onClick={goToClipStart}>
+						<Icon name='skip-back' />
+					</z-button>
+				</div>
 
 				<z-button
 					class='transport-controls-play'
@@ -40,9 +42,9 @@ export const TransportControls = (props: TransportControlsPropsT) => {
 					<Icon name={playIconName()} />
 				</z-button>
 
-				<z-button kind='ghost' size='sm' is-icon aria-label='Forward one frame' onClick={stepForward}>
-					<Icon name='step-forward' />
-				</z-button>
+				<div class='transport-controls-side'>
+					<SpeedControl session={props.session} />
+				</div>
 			</div>
 
 			<MarkerControl

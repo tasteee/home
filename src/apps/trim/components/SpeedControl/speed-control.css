@@ -1,9 +1,17 @@
 .speed-control {
-	display: flex;
-	align-items: center;
-	gap: var(--space-3);
+	--z-popover-min-width: 0;
+	--z-popover-padding: var(--space-1);
 }
 
-.speed-control-item {
-	--z-toggle-button-padding-inline: var(--space-2);
+/* One width for every speed, so the button never resizes. */
+.speed-control-trigger {
+	--z-button-padding-inline: 0;
+
+	width: var(--space-11);
+}
+
+.speed-control-options {
+	--z-button-padding-inline: var(--space-2-5);
+
+	display: flex;
 }

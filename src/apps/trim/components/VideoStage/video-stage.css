@@ -1,20 +1,23 @@
+/* As tall as the video needs at full width, shrinking only
+   when the window is too short for the controls below. */
 .video-stage {
 	display: flex;
-	flex: 1;
-	align-items: center;
-	justify-content: center;
-	/* Short windows scroll instead of squashing the video away. */
+	flex: 0 1 auto;
+	flex-direction: column;
+	/* Very short windows scroll instead of squashing the video away. */
 	min-height: calc(var(--space-40) + var(--space-20));
-	padding-inline: var(--space-4);
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 }
 
+/* Always as wide as the controls. Tall videos, and any video
+   in a short window, sit centered on the dark backdrop. */
 .video-stage-video {
 	display: block;
-	max-width: 100%;
-	max-height: 100%;
+	flex: 0 1 auto;
+	width: 100%;
+	min-height: 0;
 	border-radius: var(--radius-xl);
-	background: var(--surface-default);
+	background: var(--surface-inverse);
 	object-fit: contain;
 }

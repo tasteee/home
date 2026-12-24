@@ -1,9 +1,7 @@
-/* Fixed height so the badge appearing never moves the reel. */
 .reel-readout {
 	display: grid;
 	grid-template-columns: 1fr auto 1fr;
 	align-items: center;
-	height: var(--space-7);
 }
 
 .reel-readout-time {
@@ -14,12 +12,6 @@
 }
 
 .reel-readout-time.isTotal {
-	grid-column: 3;
 	color: var(--text-secondary);
 	text-align: end;
-}
-
-.reel-readout-clip {
-	grid-column: 2;
-	font-variant-numeric: tabular-nums;
 }

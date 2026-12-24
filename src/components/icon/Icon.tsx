@@ -10,8 +10,7 @@ import xIcon from '@phosphor-icons/core/bold/x-bold.svg?raw'
 import magnifyingGlassIcon from '@phosphor-icons/core/bold/magnifying-glass-bold.svg?raw'
 import scissorsIcon from '@phosphor-icons/core/bold/scissors-bold.svg?raw'
 import warningIcon from '@phosphor-icons/core/bold/warning-circle-bold.svg?raw'
-import stepBackIcon from '@phosphor-icons/core/bold/skip-back-bold.svg?raw'
-import stepForwardIcon from '@phosphor-icons/core/bold/skip-forward-bold.svg?raw'
+import skipBackIcon from '@phosphor-icons/core/bold/skip-back-bold.svg?raw'
 import pauseIcon from '@phosphor-icons/core/fill/pause-fill.svg?raw'
 import playIcon from '@phosphor-icons/core/fill/play-fill.svg?raw'
 
@@ -25,8 +24,7 @@ const iconMarkupByName = {
 	pause: pauseIcon,
 	play: playIcon,
 	scissors: scissorsIcon,
-	'step-back': stepBackIcon,
-	'step-forward': stepForwardIcon,
+	'skip-back': skipBackIcon,
 	warning: warningIcon,
 	x: xIcon,
 	'zoom-in': zoomInIcon,
