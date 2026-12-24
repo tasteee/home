@@ -15,6 +15,9 @@ type ZestIntrinsicElementsT = {
 	'z-eyebrow': ZestElementAttributesT
 	'z-progress': ZestElementAttributesT
 	'z-sheet': ZestElementAttributesT
+	'z-toggle-button-group': ZestElementAttributesT
+	'z-toggle-button-group-item': ZestElementAttributesT
+	'z-tooltip': ZestElementAttributesT
 }
 
 // TS only merges new tags into an existing interface.

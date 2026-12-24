@@ -9,6 +9,10 @@
 
 .trim-top-bar-back {
 	display: inline-flex;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
 	align-items: center;
 	justify-content: center;
 	width: var(--control-height-md);

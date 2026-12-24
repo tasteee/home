@@ -1,25 +1,34 @@
 .mark-button {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: var(--space-1);
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2-5);
 	width: 100%;
-	padding: var(--space-3) var(--space-4);
-	border: 0;
-	border-radius: var(--radius-xl);
-	background: var(--surface-subtle);
+	min-height: var(--space-14);
+	padding: var(--space-2) var(--space-3);
+	border: 1px solid var(--border-default);
+	border-radius: var(--radius-lg);
+	background: var(--surface-strong);
+	box-shadow: var(--shadow-card);
 	color: var(--text-primary);
 	font-family: var(--font-sans);
 	text-align: start;
 	cursor: pointer;
 	transition:
 		scale var(--motion-fast) var(--ease-move),
-		background-color var(--motion-fast) var(--ease-move);
+		background-color var(--motion-fast) var(--ease-move),
+		border-color var(--motion-fast) var(--ease-move);
 	-webkit-tap-highlight-color: transparent;
 }
 
+/* End mirrors Start: icon on the outside edge. */
+.mark-button.isEnd {
+	flex-direction: row-reverse;
+	text-align: end;
+}
+
 .mark-button:hover {
-	background: var(--border-default);
+	border-color: var(--border-strong);
+	background: color-mix(in oklab, var(--surface-strong) 70%, var(--border-strong));
 }
 
 .mark-button:active {
@@ -27,40 +36,57 @@
 }
 
 .mark-button:focus-visible {
-	outline: 3px solid var(--border-focus);
+	outline: 2px solid var(--border-focus);
 	outline-offset: 2px;
 }
 
-.mark-button-label {
+.mark-button-icon {
 	display: inline-flex;
-	align-items: center;
-	gap: var(--space-2);
+	color: var(--text-secondary);
+	font-size: var(--font-size-xl);
+	transition: color var(--motion-base) var(--ease-move);
+}
+
+.mark-button.isSet .mark-button-icon {
+	color: var(--accent-secondary);
+}
+
+.mark-button-text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-0-5);
+	min-width: 0;
+}
+
+.mark-button-label {
 	font-size: var(--font-size-sm);
 	font-weight: var(--font-weight-semibold);
-	line-height: var(--line-height-snug);
-}
-
-.mark-button-dot {
-	width: var(--space-2);
-	height: var(--space-2);
-	border-radius: 50%;
-	background: var(--border-default);
-	transition: background-color var(--motion-base) var(--ease-move);
-}
-
-.mark-button.isSet .mark-button-dot {
-	background: var(--accent-primary);
+	line-height: var(--line-height-tight);
+	white-space: nowrap;
 }
 
 .mark-button-value {
-	font-size: var(--font-size-sm);
-	line-height: var(--line-height-snug);
-	color: var(--text-secondary);
+	font-size: var(--font-size-xs);
+	line-height: var(--line-height-tight);
+	color: var(--text-tertiary);
+	white-space: nowrap;
 }
 
 /* Times use the mono face so digits don't jitter. */
 .mark-button.isSet .mark-button-value {
 	font-family: var(--font-mono);
 	font-variant-numeric: tabular-nums;
-	color: var(--text-primary);
+	color: var(--text-secondary);
+}
+
+/* On the narrowest phones the label carries the meaning
+   and the icon steps aside, so the text never collides. */
+@media (max-width: 380px) {
+	.mark-button {
+		padding-inline: var(--space-2-5);
+	}
+
+	.mark-button-icon {
+		display: none;
+	}
 }

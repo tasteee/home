@@ -1,0 +1,17 @@
+.transport-controls {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-1);
+}
+
+@media (max-width: 380px) {
+	.transport-controls {
+		gap: 0;
+	}
+
+	.transport-controls .play-button {
+		width: var(--space-12);
+		height: var(--space-12);
+	}
+}

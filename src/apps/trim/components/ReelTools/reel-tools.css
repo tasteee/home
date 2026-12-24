@@ -1,0 +1,53 @@
+.reel-tools {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-2);
+}
+
+.reel-tools-zoom {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-0-5);
+	color: var(--text-secondary);
+}
+
+/* Tapping the level jumps back to Fit. */
+.reel-tools-zoom-level {
+	min-width: var(--space-8);
+	height: var(--control-height-sm);
+	padding: 0 var(--space-1);
+	border: 0;
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--text-primary);
+	font-family: var(--font-mono);
+	font-size: var(--font-size-xs);
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+	transition: background-color var(--motion-fast) var(--ease-move);
+	-webkit-tap-highlight-color: transparent;
+}
+
+.reel-tools-zoom-level:hover {
+	background: var(--surface-strong);
+}
+
+.reel-tools-zoom-level:focus-visible {
+	outline: 2px solid var(--border-focus);
+	outline-offset: 1px;
+}
+
+.reel-tools-speed {
+	--z-toggle-button-group-radius: var(--radius-md);
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Five speeds have to fit beside zoom on a phone. */
+.reel-tools-speed z-toggle-button-group-item::part(control) {
+	min-width: var(--control-height-sm);
+	padding-inline: var(--space-1-5);
+	font-size: var(--font-size-xs);
+}

@@ -38,7 +38,7 @@ export const TrimApp = () => {
 				onChange={handleFileChange}
 			/>
 
-			<TrimTopBar canChooseNewVideo={isEditing()} onChooseNewVideo={openPicker} />
+			<TrimTopBar isEditing={isEditing()} onCloseVideo={session.startOver} />
 
 			<Switch>
 				<Match when={isPicking()}>
