@@ -27,8 +27,8 @@ const loadTrimApp = async () => {
 export const appRegistry: AppEntryT[] = [
 	{
 		id: 'trim',
-		name: 'Trim',
-		description: 'Cut a clip out of any video and save it back to your phone.',
+		name: 'Trimmer',
+		description: 'Cut a clip out of any video and export it as an MP4 or GIF.',
 		path: '/trim',
 		icon: 'scissors',
 		component: lazy(loadTrimApp),

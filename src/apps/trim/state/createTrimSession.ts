@@ -1,19 +1,26 @@
 import to from 'await-to-js'
 import { createSignal } from 'solid-js'
-import { createThumbnails } from '../lib/createThumbnails'
-import type { ThumbnailJobT } from '../lib/createThumbnails'
-import { getFilmstripLayout } from '../lib/getFilmstripLayout'
-import type { FilmstripLayoutT } from '../lib/getFilmstripLayout'
-import { saveVideo } from '../lib/saveVideo'
-import { checkIsCancelledError, checkIsFriendlyError, createTrimJob } from '../lib/trimVideo'
-import type { TrimJobT } from '../lib/trimVideo'
+import { createThumbnailer } from '../lib/createThumbnailer'
+import type { ThumbnailerT } from '../lib/createThumbnailer'
+import { createGifJob } from '../lib/exportGif'
+import { checkIsCancelledError, checkIsFriendlyError } from '../lib/exportJob'
+import type { ExportFormatT, ExportJobT } from '../lib/exportJob'
+import { createMp4Job } from '../lib/exportMp4'
+import { clampViewStart, getMaxZoomStep, getVisibleSeconds } from '../lib/reelViewport'
+import { saveFile } from '../lib/saveFile'
 
-export type TrimPhaseT = 'picking' | 'editing' | 'trimming' | 'done' | 'failed'
+export type TrimPhaseT = 'picking' | 'editing' | 'exporting' | 'done' | 'failed'
 
-export type TrimResultT = {
+export type ExportResultT = {
 	file: File
 	url: string
 	clipLength: number
+	format: ExportFormatT
+}
+
+export type ClipRangeT = {
+	start: number
+	end: number
 }
 
 type SeekStateT = {
@@ -21,10 +28,13 @@ type SeekStateT = {
 	pendingTime: number | null
 }
 
-// Below this, a playhead at the very end restarts from 0.
-const END_OF_VIDEO_TOLERANCE_SECONDS = 0.05
+// Within this of the end, pressing play starts over.
+const END_TOLERANCE_SECONDS = 0.05
 
-const GENERIC_FAILURE_MESSAGE = 'Something went wrong while trimming. Try a shorter clip or a different video.'
+// Used until the video's real frame rate is known.
+const DEFAULT_FRAME_SECONDS = 1 / 30
+
+const GENERIC_FAILURE_MESSAGE = 'Something went wrong while exporting. Try a shorter clip or a different video.'
 
 export const createTrimSession = () => {
 	const [phase, setPhase] = createSignal<TrimPhaseT>('picking')
@@ -35,33 +45,30 @@ export const createTrimSession = () => {
 	const [isPlaying, setIsPlaying] = createSignal(false)
 	const [startTime, setStartTime] = createSignal<number | null>(null)
 	const [endTime, setEndTime] = createSignal<number | null>(null)
-	const [filmstripLayout, setFilmstripLayout] = createSignal<FilmstripLayoutT | null>(null)
-	const [thumbnailUrls, setThumbnailUrls] = createSignal<(string | null)[]>([])
-	const [trimProgress, setTrimProgress] = createSignal(0)
-	const [result, setResult] = createSignal<TrimResultT | null>(null)
+	const [playbackRate, setPlaybackRateSignal] = createSignal(1)
+	const [frameSeconds, setFrameSeconds] = createSignal(DEFAULT_FRAME_SECONDS)
+	const [zoomStep, setZoomStepSignal] = createSignal(0)
+	const [viewStart, setViewStart] = createSignal(0)
+	const [thumbnailVersion, setThumbnailVersion] = createSignal(0)
+	const [exportFormat, setExportFormat] = createSignal<ExportFormatT>('mp4')
+	const [exportProgress, setExportProgress] = createSignal(0)
+	const [result, setResult] = createSignal<ExportResultT | null>(null)
 	const [failureMessage, setFailureMessage] = createSignal('')
 	const [isSaving, setIsSaving] = createSignal(false)
 
 	let videoElement: HTMLVideoElement | null = null
 	let playbackFrameId = 0
-	let thumbnailJob: ThumbnailJobT | null = null
-	let trimJob: TrimJobT | null = null
+	let thumbnailer: ThumbnailerT | null = null
+	let exportJob: ExportJobT | null = null
 	const seekState: SeekStateT = { isSeeking: false, pendingTime: null }
 
 	// ---- Cleanup helpers ----
 
 	const revokeThumbnails = () => {
-		const currentThumbnailJob = thumbnailJob
-		const hasThumbnailJob = currentThumbnailJob !== null
-		if (hasThumbnailJob) currentThumbnailJob.cancel()
-		thumbnailJob = null
-
-		for (const thumbnailUrl of thumbnailUrls()) {
-			const hasUrl = thumbnailUrl !== null
-			if (hasUrl) URL.revokeObjectURL(thumbnailUrl)
-		}
-
-		setThumbnailUrls([])
+		const currentThumbnailer = thumbnailer
+		const hasThumbnailer = currentThumbnailer !== null
+		if (hasThumbnailer) currentThumbnailer.dispose()
+		thumbnailer = null
 	}
 
 	const revokeResult = () => {
@@ -86,7 +93,9 @@ export const createTrimSession = () => {
 		setCurrentTime(0)
 		setStartTime(null)
 		setEndTime(null)
-		setFilmstripLayout(null)
+		setFrameSeconds(DEFAULT_FRAME_SECONDS)
+		setZoomStepSignal(0)
+		setViewStart(0)
 		seekState.isSeeking = false
 		seekState.pendingTime = null
 	}
@@ -104,31 +113,57 @@ export const createTrimSession = () => {
 		setPhase('editing')
 	}
 
-	const startOver = () => {
-		revokeThumbnails()
-		revokeResult()
-		revokeSource()
-		resetEditor()
-		setPhase('picking')
-	}
-
 	// ---- Thumbnails ----
 
-	const handleThumbnail = (tileIndex: number, thumbnailUrl: string) => {
-		const nextUrls = [...thumbnailUrls()]
-		nextUrls[tileIndex] = thumbnailUrl
-		setThumbnailUrls(nextUrls)
+	const startThumbnails = (file: File) => {
+		thumbnailer = createThumbnailer({
+			file,
+			onThumbnail: () => setThumbnailVersion((version) => version + 1),
+			onFrameDuration: setFrameSeconds,
+		})
 	}
 
-	const startThumbnails = (file: File, layout: FilmstripLayoutT) => {
-		const emptyUrls = layout.tileTimes.map(() => null)
-		setThumbnailUrls(emptyUrls)
+	const requestThumbnails = (times: number[]) => {
+		thumbnailer?.request(times)
+	}
 
-		thumbnailJob = createThumbnails({
-			file,
-			tileTimes: layout.tileTimes,
-			onThumbnail: handleThumbnail,
-		})
+	const getThumbnailUrl = (time: number): string | null => {
+		// Read so the reel re-renders as thumbnails arrive.
+		thumbnailVersion()
+		return thumbnailer?.getUrl(time) ?? null
+	}
+
+	// ---- Reel view ----
+
+	const maxZoomStep = () => getMaxZoomStep(duration())
+	const visibleSeconds = () => getVisibleSeconds(duration(), zoomStep())
+
+	const panReelTo = (nextViewStart: number) => {
+		setViewStart(clampViewStart(nextViewStart, duration(), visibleSeconds()))
+	}
+
+	// Zooming centers on the playhead, since that's the spot
+	// being fine-tuned.
+	const setZoomStep = (nextZoomStep: number) => {
+		const clampedZoomStep = Math.min(maxZoomStep(), Math.max(0, nextZoomStep))
+		setZoomStepSignal(clampedZoomStep)
+		panReelTo(currentTime() - visibleSeconds() / 2)
+	}
+
+	const revealTime = (time: number) => {
+		const isBeforeView = time < viewStart()
+		const isAfterView = time > viewStart() + visibleSeconds()
+		const isInView = !isBeforeView && !isAfterView
+		if (isInView) return
+		panReelTo(time - visibleSeconds() / 2)
+	}
+
+	// During playback the reel turns like a page, so frames
+	// hold still long enough to look at.
+	const followPlayhead = (time: number) => {
+		const isInView = time >= viewStart() && time <= viewStart() + visibleSeconds()
+		if (isInView) return
+		panReelTo(time)
 	}
 
 	// ---- Video element ----
@@ -140,17 +175,29 @@ export const createTrimSession = () => {
 		if (!isReady) return
 		const hasFiniteDuration = Number.isFinite(element.duration) && element.duration > 0
 		if (!hasFiniteDuration) return
-		const layout = getFilmstripLayout(element.duration)
+		// Loading a source resets the rate, so it's applied again here.
+		element.playbackRate = playbackRate()
+		revokeThumbnails()
+		startThumbnails(file)
 		setDuration(element.duration)
-		setFilmstripLayout(layout)
-		startThumbnails(file, layout)
+	}
+
+	const loopAtClipEnd = (element: HTMLVideoElement) => {
+		const clipRange = getClipRange()
+		const hasRange = clipRange !== null
+		if (!hasRange) return
+		if (seekState.isSeeking) return
+		const hasReachedEnd = element.currentTime >= clipRange.end
+		if (hasReachedEnd) seekTo(clipRange.start)
 	}
 
 	const trackPlayback = () => {
 		const element = videoElement
 		const hasElement = element !== null
 		if (!hasElement) return
+		loopAtClipEnd(element)
 		setCurrentTime(element.currentTime)
+		followPlayhead(element.currentTime)
 		playbackFrameId = requestAnimationFrame(trackPlayback)
 	}
 
@@ -168,6 +215,14 @@ export const createTrimSession = () => {
 		if (hasElement) setCurrentTime(element.currentTime)
 	}
 
+	// A clip that ends with the video never crosses its end
+	// marker, so the loop picks up from here instead.
+	const handleEnded = () => {
+		handlePause()
+		const hasRange = getClipRange() !== null
+		if (hasRange) play()
+	}
+
 	const handleSeeked = () => {
 		seekState.isSeeking = false
 		const pendingTime = seekState.pendingTime
@@ -182,7 +237,7 @@ export const createTrimSession = () => {
 		element.addEventListener('loadedmetadata', handleLoadedMetadata)
 		element.addEventListener('play', handlePlay)
 		element.addEventListener('pause', handlePause)
-		element.addEventListener('ended', handlePause)
+		element.addEventListener('ended', handleEnded)
 		element.addEventListener('seeked', handleSeeked)
 	}
 
@@ -191,7 +246,7 @@ export const createTrimSession = () => {
 		element.removeEventListener('loadedmetadata', handleLoadedMetadata)
 		element.removeEventListener('play', handlePlay)
 		element.removeEventListener('pause', handlePause)
-		element.removeEventListener('ended', handlePause)
+		element.removeEventListener('ended', handleEnded)
 		element.removeEventListener('seeked', handleSeeked)
 		const isCurrentElement = videoElement === element
 		if (isCurrentElement) videoElement = null
@@ -222,12 +277,42 @@ export const createTrimSession = () => {
 		element.currentTime = clampedTime
 	}
 
+	const jumpTo = (time: number) => {
+		seekTo(time)
+		revealTime(currentTime())
+	}
+
+	const stepFrames = (frameCount: number) => {
+		pause()
+		jumpTo(currentTime() + frameCount * frameSeconds())
+	}
+
+	const setPlaybackRate = (rate: number) => {
+		setPlaybackRateSignal(rate)
+		const element = videoElement
+		const hasElement = element !== null
+		if (hasElement) element.playbackRate = rate
+	}
+
+	// With both markers set, play always stays inside the clip.
+	const getRestartTime = (time: number): number | null => {
+		const clipRange = getClipRange()
+		const hasRange = clipRange !== null
+		const playStart = hasRange ? clipRange.start : (startTime() ?? 0)
+		const playEnd = hasRange ? clipRange.end : duration()
+		const isAtEnd = time >= playEnd - Math.min(END_TOLERANCE_SECONDS, frameSeconds())
+		const isBeforeClip = hasRange && time < playStart
+		const shouldRestart = isAtEnd || isBeforeClip
+		return shouldRestart ? playStart : null
+	}
+
 	const play = () => {
 		const element = videoElement
 		const hasElement = element !== null
 		if (!hasElement) return
-		const isAtEnd = element.currentTime >= duration() - END_OF_VIDEO_TOLERANCE_SECONDS
-		if (isAtEnd) seekTo(0)
+		const restartTime = getRestartTime(element.currentTime)
+		const shouldRestart = restartTime !== null
+		if (shouldRestart) jumpTo(restartTime)
 		element.play().catch((playError: unknown) => console.warn('Trim: playback blocked', playError))
 	}
 
@@ -263,64 +348,75 @@ export const createTrimSession = () => {
 		setEndTime(markTime)
 	}
 
-	const getClipLength = (): number | null => {
-		const currentStart = startTime()
-		const currentEnd = endTime()
-		const hasRange = currentStart !== null && currentEnd !== null
+	const clearStart = () => setStartTime(null)
+	const clearEnd = () => setEndTime(null)
+
+	const getClipRange = (): ClipRangeT | null => {
+		const start = startTime()
+		const end = endTime()
+		const hasRange = start !== null && end !== null
 		if (!hasRange) return null
-		return currentEnd - currentStart
+		return { start, end }
 	}
 
-	// ---- Trimming ----
+	const getClipLength = (): number | null => {
+		const clipRange = getClipRange()
+		const hasRange = clipRange !== null
+		if (!hasRange) return null
+		return clipRange.end - clipRange.start
+	}
 
-	const getFailureMessage = (trimError: Error): string => {
-		const isFriendly = checkIsFriendlyError(trimError)
-		if (isFriendly) return trimError.message
+	// ---- Exporting ----
+
+	const getFailureMessage = (exportError: Error): string => {
+		const isFriendly = checkIsFriendlyError(exportError)
+		if (isFriendly) return exportError.message
 		return GENERIC_FAILURE_MESSAGE
 	}
 
-	const startTrim = async () => {
+	const startExport = async (format: ExportFormatT) => {
 		const file = sourceFile()
-		const currentStart = startTime()
-		const currentEnd = endTime()
-		const canTrim = file !== null && currentStart !== null && currentEnd !== null
-		if (!canTrim) return
+		const clipRange = getClipRange()
+		const canExport = file !== null && clipRange !== null
+		if (!canExport) return
 		pause()
 		revokeResult()
-		setTrimProgress(0)
-		setPhase('trimming')
+		setExportProgress(0)
+		setExportFormat(format)
+		setPhase('exporting')
+		const createJob = format === 'gif' ? createGifJob : createMp4Job
 
-		const job = createTrimJob({
+		const job = createJob({
 			file,
-			startTime: currentStart,
-			endTime: currentEnd,
-			onProgress: setTrimProgress,
+			startTime: clipRange.start,
+			endTime: clipRange.end,
+			onProgress: setExportProgress,
 		})
 
-		trimJob = job
-		const trimOutcome = await to(job.result)
-		trimJob = null
-		const trimError = trimOutcome[0]
-		const didFail = trimError !== null
+		exportJob = job
+		const exportOutcome = await to(job.result)
+		exportJob = null
+		const exportError = exportOutcome[0]
+		const didFail = exportError !== null
 
 		if (didFail) {
-			const wasCancelled = checkIsCancelledError(trimError)
+			const wasCancelled = checkIsCancelledError(exportError)
 			if (wasCancelled) return setPhase('editing')
-			console.error('Trim: failed', trimError)
-			setFailureMessage(getFailureMessage(trimError))
+			console.error('Trim: export failed', exportError)
+			setFailureMessage(getFailureMessage(exportError))
 			setPhase('failed')
 			return
 		}
 
-		const trimmedFile = trimOutcome[1] as File
-		const resultUrl = URL.createObjectURL(trimmedFile)
-		const clipLength = currentEnd - currentStart
-		setResult({ file: trimmedFile, url: resultUrl, clipLength })
+		const exportedFile = exportOutcome[1] as File
+		const resultUrl = URL.createObjectURL(exportedFile)
+		const clipLength = clipRange.end - clipRange.start
+		setResult({ file: exportedFile, url: resultUrl, clipLength, format })
 		setPhase('done')
 	}
 
-	const cancelTrim = async () => {
-		const job = trimJob
+	const cancelExport = async () => {
+		const job = exportJob
 		const hasJob = job !== null
 		if (!hasJob) return
 		await job.cancel()
@@ -338,7 +434,7 @@ export const createTrimSession = () => {
 		const hasResult = currentResult !== null
 		if (!hasResult) return
 		setIsSaving(true)
-		await saveVideo(currentResult.file)
+		await saveFile(currentResult.file)
 		setIsSaving(false)
 	}
 
@@ -351,25 +447,37 @@ export const createTrimSession = () => {
 		isPlaying,
 		startTime,
 		endTime,
-		filmstripLayout,
-		thumbnailUrls,
-		trimProgress,
+		playbackRate,
+		zoomStep,
+		maxZoomStep,
+		viewStart,
+		visibleSeconds,
+		exportFormat,
+		exportProgress,
 		result,
 		failureMessage,
 		isSaving,
 		pickFile,
-		startOver,
 		attachVideo,
 		detachVideo,
 		seekTo,
+		jumpTo,
+		stepFrames,
+		setPlaybackRate,
+		setZoomStep,
+		panReelTo,
+		requestThumbnails,
+		getThumbnailUrl,
 		play,
 		pause,
 		togglePlay,
 		markStart,
 		markEnd,
+		clearStart,
+		clearEnd,
 		getClipLength,
-		startTrim,
-		cancelTrim,
+		startExport,
+		cancelExport,
 		returnToEditor,
 		saveResult,
 	}

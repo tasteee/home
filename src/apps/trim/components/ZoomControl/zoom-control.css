@@ -1,0 +1,18 @@
+.zoom-control {
+	display: flex;
+	flex: 1 1 calc(var(--space-40) + var(--space-10));
+	align-items: center;
+	gap: var(--space-1);
+	max-width: calc(var(--space-40) * 1.75);
+}
+
+.zoom-control-slider {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Zest 2.0.0-rc.2 shows the value pill even when
+   does-show-value is off, and a zoom step means nothing here. */
+.zoom-control-slider::part(value) {
+	display: none;
+}

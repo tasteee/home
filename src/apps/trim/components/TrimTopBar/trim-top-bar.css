@@ -1,7 +1,7 @@
 .trim-top-bar {
-	display: grid;
-	grid-template-columns: 1fr auto 1fr;
+	display: flex;
 	align-items: center;
+	gap: var(--space-1);
 	flex-shrink: 0;
 	height: var(--space-14);
 	padding-inline: var(--space-4);
@@ -37,13 +37,5 @@
 }
 
 .trim-top-bar-title {
-	font-family: var(--font-heading);
-	font-size: var(--font-size-md);
-	font-weight: var(--font-weight-semibold);
-	color: var(--text-primary);
-}
-
-.trim-top-bar-end {
-	display: flex;
-	justify-content: flex-end;
+	margin-inline-end: auto;
 }
