@@ -1,0 +1,154 @@
+.video-reel,
+.video-reel-placeholder {
+	--video-reel-height: calc(var(--space-16) + var(--space-3));
+	--video-reel-line-width: var(--space-0-5);
+}
+
+/* Shown until the video reports its duration. */
+.video-reel-placeholder {
+	height: var(--video-reel-height);
+	margin-bottom: var(--space-4);
+	border-radius: var(--radius-lg);
+	background: var(--surface-strong);
+	animation: video-reel-pulse 1.4s var(--ease-move) infinite alternate;
+}
+
+.video-reel-frame {
+	height: var(--video-reel-height);
+	border: var(--video-reel-line-width) solid var(--text-primary);
+	border-radius: var(--radius-lg);
+	cursor: pointer;
+	/* Leaves vertical swipes to the page and sideways drags to us. */
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.video-reel-frame:focus-visible {
+	outline: 3px solid var(--border-focus);
+	outline-offset: 2px;
+}
+
+.video-reel-window {
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	border-radius: var(--radius-md);
+	background: var(--surface-strong);
+}
+
+.video-reel-tile {
+	position: absolute;
+	inset-block: 0;
+	pointer-events: none;
+}
+
+.video-reel-tile-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* ---- Selection ---- */
+
+.video-reel-shade {
+	position: absolute;
+	inset-block: 0;
+	background: color-mix(in srgb, var(--surface-page) 72%, transparent);
+	backdrop-filter: grayscale(1);
+	pointer-events: none;
+}
+
+.video-reel-shade.isBefore {
+	left: 0;
+}
+
+.video-reel-shade.isAfter {
+	right: 0;
+}
+
+/* Each marker sits just inside the clip, so its outer edge
+   is the exact cut. */
+.video-reel-marker {
+	position: absolute;
+	inset-block: 0;
+	width: var(--space-1-5);
+	background: var(--accent-secondary);
+	pointer-events: none;
+}
+
+.video-reel-marker.isStart {
+	border-start-start-radius: var(--radius-xs);
+	border-end-start-radius: var(--radius-xs);
+}
+
+.video-reel-marker.isEnd {
+	border-start-end-radius: var(--radius-xs);
+	border-end-end-radius: var(--radius-xs);
+	translate: -100% 0;
+}
+
+/* The light edge keeps the playhead visible on dark frames. */
+.video-reel-playhead {
+	position: absolute;
+	inset-block: 0;
+	width: calc(var(--video-reel-line-width) * 1.5);
+	background: var(--text-primary);
+	box-shadow: 0 0 0 1px var(--surface-page);
+	translate: -50% 0;
+	pointer-events: none;
+}
+
+/* ---- Overview ---- */
+
+/* Always takes up its space, so zooming never moves the
+   controls below. */
+.reel-overview {
+	height: var(--space-4);
+}
+
+.reel-overview-area {
+	position: relative;
+	height: 100%;
+	cursor: grab;
+	touch-action: none;
+}
+
+.reel-overview-area:active {
+	cursor: grabbing;
+}
+
+.reel-overview-track,
+.reel-overview-thumb {
+	position: absolute;
+	top: 50%;
+	height: var(--space-1-5);
+	border-radius: var(--radius-full);
+	translate: 0 -50%;
+}
+
+.reel-overview-track {
+	inset-inline: 0;
+	overflow: hidden;
+	background: var(--surface-strong);
+}
+
+.reel-overview-clip {
+	position: absolute;
+	inset-block: 0;
+	background: color-mix(in oklab, var(--accent-secondary) 45%, transparent);
+}
+
+.reel-overview-thumb {
+	min-width: var(--space-3);
+	border: var(--video-reel-line-width) solid var(--text-primary);
+	height: var(--space-3);
+}
+
+@keyframes video-reel-pulse {
+	to {
+		opacity: 0.6;
+	}
+}

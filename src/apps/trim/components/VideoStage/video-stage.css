@@ -3,7 +3,8 @@
 	flex: 1;
 	align-items: center;
 	justify-content: center;
-	min-height: 0;
+	/* Short windows scroll instead of squashing the video away. */
+	min-height: calc(var(--space-40) + var(--space-20));
 	padding-inline: var(--space-4);
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;

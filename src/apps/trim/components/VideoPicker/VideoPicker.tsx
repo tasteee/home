@@ -10,7 +10,7 @@ export const VideoPicker = (props: VideoPickerPropsT) => {
 		<section class='video-picker'>
 			<z-empty-state
 				heading='Trim a video'
-				description='Pick a clip, mark where it starts and ends, and save it back to your phone.'
+				description='Pick a clip, mark where it starts and ends, and export it as an MP4 or GIF.'
 			>
 				<Icon slot='icon' name='scissors' isLarge />
 				<z-button kind='solid' tone='primary' size='lg' onClick={props.onChooseVideo}>

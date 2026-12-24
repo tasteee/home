@@ -14,15 +14,16 @@ export const TrimTopBar = (props: TrimTopBarPropsT) => {
 				<Icon name='arrow-left' />
 			</a>
 
-			<span class='trim-top-bar-title'>Trim</span>
+			<z-heading class='trim-top-bar-title' size='sm' tag='h1'>
+				trimmer
+			</z-heading>
 
-			<div class='trim-top-bar-end'>
-				<Show when={props.canChooseNewVideo}>
-					<z-button kind='ghost' tone='neutral' size='sm' onClick={props.onChooseNewVideo}>
-						New video
-					</z-button>
-				</Show>
-			</div>
+			<Show when={props.canChooseNewVideo}>
+				<z-button kind='outline' tone='neutral' size='sm' onClick={props.onChooseNewVideo}>
+					<Icon slot='start' name='film-strip' />
+					New video
+				</z-button>
+			</Show>
 		</header>
 	)
 }

@@ -5,23 +5,24 @@ const padTwo = (value: number): string => {
 	return String(value).padStart(2, '0')
 }
 
-// Formats seconds as m:ss.t (or h:mm:ss.t past an hour).
+// Formats seconds as m:ss.hh (or h:mm:ss.hh past an hour).
+// Hundredths, so stepping a single frame visibly changes it.
 export const formatTime = (totalSeconds: number): string => {
-	const safeSeconds = Math.max(0, totalSeconds)
-	const tenths = Math.floor((safeSeconds % 1) * 10)
-	const wholeSeconds = Math.floor(safeSeconds)
+	const totalHundredths = Math.round(Math.max(0, totalSeconds) * 100)
+	const hundredths = totalHundredths % 100
+	const wholeSeconds = Math.floor(totalHundredths / 100)
 	const hours = Math.floor(wholeSeconds / SECONDS_PER_HOUR)
 	const minutes = Math.floor((wholeSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE)
 	const seconds = wholeSeconds % SECONDS_PER_MINUTE
 	const isOverAnHour = hours > 0
-	if (isOverAnHour) return `${hours}:${padTwo(minutes)}:${padTwo(seconds)}.${tenths}`
-	return `${minutes}:${padTwo(seconds)}.${tenths}`
+	if (isOverAnHour) return `${hours}:${padTwo(minutes)}:${padTwo(seconds)}.${padTwo(hundredths)}`
+	return `${minutes}:${padTwo(seconds)}.${padTwo(hundredths)}`
 }
 
-// Formats a clip length for labels, like "12.3s" or "1:04.5".
+// Formats a clip length for labels, like "12.34s" or "1:04.50".
 export const formatClipLength = (totalSeconds: number): string => {
 	const isUnderAMinute = totalSeconds < SECONDS_PER_MINUTE
-	if (isUnderAMinute) return `${totalSeconds.toFixed(1)}s`
+	if (isUnderAMinute) return `${totalSeconds.toFixed(2)}s`
 	return formatTime(totalSeconds)
 }
 

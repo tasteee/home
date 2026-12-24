@@ -1,5 +1,5 @@
 import './trim-app.css'
-import { Match, Switch } from 'solid-js'
+import { Match, Switch, onCleanup, onMount } from 'solid-js'
 import { TrimEditor } from './components/TrimEditor/TrimEditor'
 import { TrimTopBar } from './components/TrimTopBar/TrimTopBar'
 import { VideoPicker } from './components/VideoPicker/VideoPicker'
@@ -8,6 +8,18 @@ import { createTrimSession } from './state/createTrimSession'
 export const TrimApp = () => {
 	const session = createTrimSession()
 	let fileInputElement: HTMLInputElement | undefined
+
+	// The trimmer is a light app. The theme sits on the page
+	// itself so everything around the column matches too.
+	onMount(() => {
+		const pageElement = document.documentElement
+		const previousTheme = pageElement.dataset.theme
+		pageElement.dataset.theme = 'light'
+
+		onCleanup(() => {
+			pageElement.dataset.theme = previousTheme
+		})
+	})
 
 	const isPicking = () => session.phase() === 'picking'
 	const isEditing = () => !isPicking()

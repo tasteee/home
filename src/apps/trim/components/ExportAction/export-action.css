@@ -1,0 +1,21 @@
+/* Fixed height so the layout never jumps between the hint
+   and the button. */
+.export-action {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--control-height-lg);
+}
+
+.export-action-hint {
+	margin: 0;
+	font-size: var(--font-size-sm);
+	line-height: var(--line-height-snug);
+	color: var(--text-secondary);
+	text-align: center;
+	text-wrap: balance;
+}
+
+.export-action-menu {
+	--z-menu-min-width: calc(var(--space-40) * 1.75);
+}

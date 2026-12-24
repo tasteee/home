@@ -3,17 +3,27 @@
 	flex: 1;
 	flex-direction: column;
 	min-height: 0;
+	overflow-y: auto;
 }
 
 .trim-editor-controls {
 	display: flex;
 	flex-direction: column;
 	flex-shrink: 0;
-	gap: var(--space-6);
-	padding-block: var(--space-6) var(--space-4);
+	gap: var(--space-4);
+	padding: var(--space-4);
 }
 
-/* Full-bleed filmstrip; everything else keeps a gutter. */
-.trim-editor-controls > :not(.filmstrip) {
-	margin-inline: var(--space-4);
+.trim-editor-reel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.trim-editor-settings {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3) var(--space-6);
 }

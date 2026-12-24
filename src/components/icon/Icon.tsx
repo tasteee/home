@@ -2,21 +2,35 @@ import './icon.css'
 import arrowLeftIcon from '@phosphor-icons/core/bold/arrow-left-bold.svg?raw'
 import checkIcon from '@phosphor-icons/core/bold/check-bold.svg?raw'
 import filmStripIcon from '@phosphor-icons/core/bold/film-strip-bold.svg?raw'
+import caretDownIcon from '@phosphor-icons/core/bold/caret-down-bold.svg?raw'
+import exportIcon from '@phosphor-icons/core/bold/export-bold.svg?raw'
+import zoomOutIcon from '@phosphor-icons/core/bold/magnifying-glass-minus-bold.svg?raw'
+import zoomInIcon from '@phosphor-icons/core/bold/magnifying-glass-plus-bold.svg?raw'
+import xIcon from '@phosphor-icons/core/bold/x-bold.svg?raw'
 import magnifyingGlassIcon from '@phosphor-icons/core/bold/magnifying-glass-bold.svg?raw'
 import scissorsIcon from '@phosphor-icons/core/bold/scissors-bold.svg?raw'
 import warningIcon from '@phosphor-icons/core/bold/warning-circle-bold.svg?raw'
+import stepBackIcon from '@phosphor-icons/core/bold/skip-back-bold.svg?raw'
+import stepForwardIcon from '@phosphor-icons/core/bold/skip-forward-bold.svg?raw'
 import pauseIcon from '@phosphor-icons/core/fill/pause-fill.svg?raw'
 import playIcon from '@phosphor-icons/core/fill/play-fill.svg?raw'
 
 const iconMarkupByName = {
 	'arrow-left': arrowLeftIcon,
+	'caret-down': caretDownIcon,
 	check: checkIcon,
+	export: exportIcon,
 	'film-strip': filmStripIcon,
 	'magnifying-glass': magnifyingGlassIcon,
 	pause: pauseIcon,
 	play: playIcon,
 	scissors: scissorsIcon,
+	'step-back': stepBackIcon,
+	'step-forward': stepForwardIcon,
 	warning: warningIcon,
+	x: xIcon,
+	'zoom-in': zoomInIcon,
+	'zoom-out': zoomOutIcon,
 }
 
 export type IconNameT = keyof typeof iconMarkupByName
