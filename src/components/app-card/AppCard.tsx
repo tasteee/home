@@ -22,9 +22,10 @@ export const AppCard = (props: AppCardPropsT) => {
 	)
 
 	// Standalone pages sit beside the app under the deploy base path.
+	// rel="external" stops the hash router from turning the link into a route.
 	if (props.app.isStandalonePage) {
 		return (
-			<a class='app-card' href={import.meta.env.BASE_URL + props.app.path}>
+			<a class='app-card' href={import.meta.env.BASE_URL + props.app.path} rel='external'>
 				{cardContent}
 			</a>
 		)
