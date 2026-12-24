@@ -1,20 +1,20 @@
 .app-card {
 	display: flex;
 	align-items: flex-start;
-	gap: var(--space-base);
-	padding: var(--space-base);
+	gap: var(--space-4);
+	padding: var(--space-4);
 	border-radius: var(--radius-xl);
-	background: var(--card);
-	color: var(--card-foreground);
+	background: var(--surface-default);
+	color: var(--text-primary);
 	text-decoration: none;
 	transition:
-		background-color var(--duration-fast) var(--easing-standard),
-		scale var(--duration-fast) var(--easing-standard);
+		background-color var(--motion-fast) var(--ease-move),
+		scale var(--motion-fast) var(--ease-move);
 	-webkit-tap-highlight-color: transparent;
 }
 
 .app-card:hover {
-	background: var(--paper-soft);
+	background: var(--surface-subtle);
 }
 
 .app-card:active {
@@ -22,7 +22,7 @@
 }
 
 .app-card:focus-visible {
-	outline: 3px solid var(--focus-ring);
+	outline: 3px solid var(--border-focus);
 	outline-offset: 2px;
 }
 
@@ -34,26 +34,26 @@
 	width: var(--control-height-lg);
 	height: var(--control-height-lg);
 	border-radius: var(--radius-lg);
-	background: var(--accent);
+	background: var(--accent-primary);
 	color: var(--on-accent);
-	font-size: var(--font-size-h4);
+	font-size: var(--font-size-xl);
 }
 
 .app-card-text {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-xs);
+	gap: var(--space-1);
 	min-width: 0;
 }
 
 .app-card-name {
-	font-size: var(--font-size-body);
+	font-size: var(--font-size-md);
 	font-weight: var(--font-weight-semibold);
-	line-height: var(--line-height-small);
+	line-height: var(--line-height-snug);
 }
 
 .app-card-description {
-	font-size: var(--font-size-small);
-	line-height: var(--line-height-small);
-	color: var(--muted-foreground);
+	font-size: var(--font-size-sm);
+	line-height: var(--line-height-snug);
+	color: var(--text-secondary);
 }

@@ -8,7 +8,7 @@
         "@mediabunny/aac-encoder": "^1.61.5",
         "@phosphor-icons/core": "^2.1.1",
         "@solidjs/router": "^1.0.0",
-        "@tasteee/zest": "^0.8.1",
+        "@tasteee/zest": "2.0.0-rc.2",
         "await-to-js": "^3.0.0",
         "mediabunny": "^1.61.5",
         "solid-js": "^1.9.17",
@@ -108,9 +108,7 @@
 
     "@solidjs/router": ["@solidjs/router@1.0.0", "", { "peerDependencies": { "solid-js": "^1.8.6" } }, "sha512-cCSk1hvgCowiMa9bzzYWHiLu1U4E22+DfJe6/rOwAyECKrxc3jrd5QnoW3sDDJtW+e077cz/M67bPl3DqOBw1Q=="],
 
-    "@tasteee/wired": ["@tasteee/wired@0.1.0", "", { "peerDependencies": { "atomico": "^2.2.0" } }, "sha512-hFa0Pq8OL78YxFyvnXnw2/i+dLAKutB/wlfy2zx10YVs5TvCqjIn2gMNzngq/+NI9EGVHoUPGsTVf97/25inyQ=="],
-
-    "@tasteee/zest": ["@tasteee/zest@0.8.1", "", { "dependencies": { "@tasteee/wired": "^0.1.0", "atomico": "^2.1.0" } }, "sha512-r4ahS9NH7Zo/EY/wNYTXGH/Nhj4f2UHQgKWlevuFJDWeenL0licVvUpct8Vu/hzhOezm3uKz85JvpC4Su2UkhA=="],
+    "@tasteee/zest": ["@tasteee/zest@2.0.0-rc.2", "", { "peerDependencies": { "react": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["react"] }, "sha512-XTo8haKyExi/o3/xkIsxFAj9KcgBPvo5AM3TkMMt5zYUYGQvODb2YETnh7JyspIwaWbX6iT11DA4RzkwwXxUvA=="],
 
     "@types/babel__core": ["@types/babel__core@7.20.5", "", { "dependencies": { "@babel/parser": "^7.20.7", "@babel/types": "^7.20.7", "@types/babel__generator": "*", "@types/babel__template": "*", "@types/babel__traverse": "*" } }, "sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA=="],
 
@@ -125,8 +123,6 @@
     "@types/dom-webcodecs": ["@types/dom-webcodecs@0.1.13", "", {}, "sha512-O5hkiFIcjjszPIYyUSyvScyvrBoV3NOEEZx/pMlsu44TKzWNkLVBBxnxJz42in5n3QIolYOcBYFCPZZ0h8SkwQ=="],
 
     "@types/node": ["@types/node@26.6.5", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-uMzsv9stDdofIZBx4UGh4Z9ZgXnGC9seRDscilBcTHAeOFk67MZg/k9bWVfO+bk4qZmG+l52hRnLwUiH2LnJTg=="],
-
-    "atomico": ["atomico@2.2.0", "", { "bin": { "atomico": "cli/index.js" } }, "sha512-JrJQU2e2brn48JLgXiGIoGIlwzRgMKZYG7Uo3Wzwf6nat+QmVwoSurMMvwcFuYEZFO0IHWvH1DYwHWIAyUxaPg=="],
 
     "await-to-js": ["await-to-js@3.0.0", "", {}, "sha512-zJAaP9zxTcvTHRlejau3ZOY4V7SRpiByf3/dxx2uyKxxor19tpmpV2QRsTKikckwhaPmr2dVpxxMr7jOCYVp5g=="],
 

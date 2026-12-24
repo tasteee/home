@@ -6,13 +6,13 @@
 
 .transport-bar-time {
 	font-family: var(--font-mono);
-	font-size: var(--font-size-small);
+	font-size: var(--font-size-sm);
 	font-variant-numeric: tabular-nums;
-	color: var(--foreground);
+	color: var(--text-primary);
 }
 
 .transport-bar-time.isMuted {
-	color: var(--muted-foreground);
+	color: var(--text-secondary);
 }
 
 .transport-bar-time.isEnd {

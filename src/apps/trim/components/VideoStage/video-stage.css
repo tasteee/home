@@ -4,7 +4,7 @@
 	align-items: center;
 	justify-content: center;
 	min-height: 0;
-	padding-inline: var(--space-base);
+	padding-inline: var(--space-4);
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 }
@@ -14,6 +14,6 @@
 	max-width: 100%;
 	max-height: 100%;
 	border-radius: var(--radius-xl);
-	background: var(--paper);
+	background: var(--surface-default);
 	object-fit: contain;
 }

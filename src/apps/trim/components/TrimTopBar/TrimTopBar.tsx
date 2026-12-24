@@ -18,7 +18,7 @@ export const TrimTopBar = (props: TrimTopBarPropsT) => {
 
 			<div class='trim-top-bar-end'>
 				<Show when={props.canChooseNewVideo}>
-					<z-button kind='ghost' accent='neutral' size='sm' onClick={props.onChooseNewVideo}>
+					<z-button kind='ghost' tone='neutral' size='sm' onClick={props.onChooseNewVideo}>
 						New video
 					</z-button>
 				</Show>

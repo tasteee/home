@@ -7,8 +7,8 @@
 }
 
 .icon.isLarge {
-	width: var(--font-size-h3);
-	height: var(--font-size-h3);
+	width: var(--font-size-2xl);
+	height: var(--font-size-2xl);
 }
 
 .icon svg {
