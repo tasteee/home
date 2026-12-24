@@ -8,7 +8,11 @@ export type AppEntryT = {
 	description: string
 	path: string
 	icon: IconNameT
-	component: Component
+	// Apps built inside home render through the router.
+	component?: Component
+	// Standalone pages (for example ones pinned to another Zest version)
+	// live in public/ and open as their own page instead.
+	isStandalonePage?: boolean
 }
 
 // Each app loads on demand, so home stays light no matter
@@ -28,5 +32,13 @@ export const appRegistry: AppEntryT[] = [
 		path: '/trim',
 		icon: 'scissors',
 		component: lazy(loadTrimApp),
+	},
+	{
+		id: 'names',
+		name: 'Name check',
+		description: 'See if a name is free as a .com, .ink, .dev, .sh or .io domain, on npm and on GitHub.',
+		path: 'names/',
+		icon: 'magnifying-glass',
+		isStandalonePage: true,
 	},
 ]

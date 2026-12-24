@@ -1,0 +1,255 @@
+/* Name check reads like a printed page: one column, hairline rules,
+   serif names, and small status marks instead of app chrome. */
+
+:root {
+	--pageWidth: 46rem;
+	--markSize: var(--space-2);
+}
+
+body {
+	margin: 0;
+	background: var(--surface-page);
+	color: var(--text-primary);
+	font-family: var(--font-sans);
+	font-size: var(--font-size-md);
+	line-height: var(--line-height-normal);
+}
+
+.page {
+	box-sizing: border-box;
+	width: min(var(--pageWidth), 100%);
+	margin-inline: auto;
+	padding: var(--space-16) var(--space-5) var(--space-20);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-12);
+}
+
+.masthead {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.lede {
+	max-width: 36rem;
+}
+
+.entry {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.entryActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+/* ---------- results ---------- */
+
+.results {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+}
+
+.results[hidden] {
+	display: none;
+}
+
+.resultsHead {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	padding-bottom: var(--space-4);
+	border-bottom: 1px solid var(--border-strong);
+}
+
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2) var(--space-5);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	color: var(--text-secondary);
+	font-size: var(--font-size-sm);
+}
+
+.legend li {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.nameList {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.nameItem {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	padding: var(--space-6) 0;
+	border-bottom: 1px solid var(--border-default);
+}
+
+.nameHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-1) var(--space-4);
+}
+
+.nameText {
+	font-family: var(--font-serif);
+	font-size: var(--font-size-3xl);
+	line-height: var(--line-height-tight);
+	color: var(--text-strong);
+	overflow-wrap: anywhere;
+}
+
+.nameItem.isClear .nameText {
+	color: var(--status-success);
+}
+
+.nameVerdict {
+	color: var(--text-secondary);
+	font-size: var(--font-size-sm);
+}
+
+.checkGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+	gap: var(--space-3) var(--space-4);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.checkCell {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	column-gap: var(--space-2);
+	min-width: 0;
+}
+
+.checkLabel {
+	font-family: var(--font-mono);
+	font-size: var(--font-size-sm);
+	color: var(--text-primary);
+	text-decoration: none;
+}
+
+a.checkLabel {
+	text-decoration: underline;
+	text-decoration-color: var(--border-strong);
+	text-underline-offset: 0.2em;
+}
+
+a.checkLabel:hover {
+	text-decoration-color: currentColor;
+}
+
+a.checkLabel:focus-visible {
+	outline: 2px solid var(--border-focus);
+	outline-offset: 2px;
+}
+
+.checkStatus,
+.checkNote {
+	grid-column: 2;
+	font-size: var(--font-size-xs);
+	color: var(--text-secondary);
+}
+
+.checkNote {
+	color: var(--text-tertiary);
+	overflow-wrap: anywhere;
+}
+
+.checkCell.isFree .checkStatus {
+	color: var(--status-success);
+}
+
+.checkCell.isTaken .checkLabel,
+.checkCell.isTaken .checkStatus {
+	color: var(--text-tertiary);
+}
+
+.checkCell.isUnknown .checkStatus {
+	color: var(--status-warning);
+}
+
+/* ---------- marks ---------- */
+
+.mark {
+	display: inline-block;
+	width: var(--markSize);
+	height: var(--markSize);
+	border-radius: var(--radius-full);
+	border: 1px solid var(--text-tertiary);
+	flex: none;
+}
+
+.mark.isFree {
+	background: var(--status-success);
+	border-color: var(--status-success);
+}
+
+.mark.isTaken {
+	background: transparent;
+	border-color: var(--text-tertiary);
+}
+
+.mark.isUnknown {
+	background: var(--status-warning);
+	border-color: var(--status-warning);
+}
+
+.mark.isPending {
+	border-color: var(--text-tertiary);
+	animation: markPulse var(--motion-slow) var(--ease-move) infinite alternate;
+}
+
+@keyframes markPulse {
+	to {
+		opacity: 0.3;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mark.isPending {
+		animation: none;
+	}
+}
+
+/* ---------- notes ---------- */
+
+.notes {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	padding-top: var(--space-6);
+	border-top: 1px solid var(--border-default);
+	color: var(--text-secondary);
+	font-size: var(--font-size-sm);
+}
+
+.noteList {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	margin: 0;
+	padding-left: var(--space-5);
+}
+
+.noteList strong {
+	color: var(--text-primary);
+	font-weight: var(--font-weight-semibold);
+}

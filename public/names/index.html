@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Name check</title>
+		<meta name="description" content="Check names for free .com, .ink, .dev, .sh and .io domains, npm packages and GitHub accounts." />
+		<script>
+			// Follow the system theme before anything paints.
+			const prefersLight = matchMedia('(prefers-color-scheme: light)')
+			const applyTheme = () => document.documentElement.setAttribute('data-theme', prefersLight.matches ? 'light' : 'dark')
+			applyTheme()
+			prefersLight.addEventListener('change', applyTheme)
+		</script>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tasteee/zest@2.0.0-rc.2/dist/ink.css" />
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tasteee/zest@2.0.0-rc.2/dist/themes/editorial.css" />
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tasteee/zest@2.0.0-rc.2/dist/fonts/editorial.css" />
+		<link rel="stylesheet" href="./names.css" />
+		<script type="module" src="https://cdn.jsdelivr.net/npm/@tasteee/zest@2.0.0-rc.2/dist/zest.js"></script>
+	</head>
+	<body>
+		<main class="page">
+			<header class="masthead">
+				<z-eyebrow label="tasteee tools" has-rule></z-eyebrow>
+				<z-display size="md">Name check</z-display>
+				<z-text class="lede" color="secondary">
+					Type a name and press space to add it. Each one is checked for .com, .ink, .dev, .sh and .io,
+					an npm package, and a GitHub account.
+				</z-text>
+			</header>
+
+			<form class="entry" id="entryForm" novalidate>
+				<z-field label="Names" description="Lowercase letters, numbers and hyphens. Paste a list to add many at once.">
+					<z-tag-input id="nameInput" name="names" placeholder="nibhaus vellumhaus" size="lg"></z-tag-input>
+				</z-field>
+				<div class="entryActions">
+					<z-button id="checkButton" type="button" tone="primary" size="lg">Check names</z-button>
+					<z-button id="clearButton" kind="ghost" size="lg">Clear</z-button>
+				</div>
+			</form>
+
+			<section class="results" id="results" aria-live="polite" hidden>
+				<div class="resultsHead">
+					<z-heading size="sm" tag="h2" id="summary"></z-heading>
+					<ul class="legend" aria-label="Key">
+						<li><span class="mark isFree" aria-hidden="true"></span> Likely available</li>
+						<li><span class="mark isTaken" aria-hidden="true"></span> Taken</li>
+						<li><span class="mark isUnknown" aria-hidden="true"></span> Couldn't check</li>
+					</ul>
+				</div>
+				<ol class="nameList" id="nameList"></ol>
+			</section>
+
+			<footer class="notes">
+				<z-heading size="xs" tag="h2">How the checks work</z-heading>
+				<ul class="noteList">
+					<li>
+						<strong>Domains:</strong> .com, .ink and .dev ask each registry's public RDAP service. .sh and .io have none, so
+						they use a DNS lookup, where no record usually means nobody owns it.
+					</li>
+					<li>
+						<strong>Premium and reserved names:</strong> a domain can show as available and still carry a premium price, or be
+						held back by the registry. The registrar's own search is the final word.
+					</li>
+					<li>
+						<strong>npm:</strong> a missing package means the name is open, but npm can still refuse a name that is too close to
+						an existing one.
+					</li>
+					<li>
+						<strong>GitHub:</strong> no user or organization by that name. GitHub allows about 60 lookups an hour from one
+						network, so big lists may pause there. Some names are reserved by GitHub too.
+					</li>
+					<li>Results are kept for 15 minutes in this tab, so checking the same name twice is instant.</li>
+				</ul>
+			</footer>
+		</main>
+		<script type="module" src="./names.js"></script>
+	</body>
+</html>
