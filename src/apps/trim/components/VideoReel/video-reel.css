@@ -7,7 +7,7 @@
 /* Shown until the video reports its duration. */
 .video-reel-placeholder {
 	height: var(--video-reel-height);
-	margin-bottom: var(--space-4);
+	margin-bottom: var(--space-3);
 	border-radius: var(--radius-lg);
 	background: var(--surface-strong);
 	animation: video-reel-pulse 1.4s var(--ease-move) infinite alternate;
@@ -103,10 +103,10 @@
 
 /* ---- Overview ---- */
 
-/* Always takes up its space, so zooming never moves the
+/* Lives in the gap under the reel, so zooming never moves the
    controls below. */
 .reel-overview {
-	height: var(--space-4);
+	height: var(--space-3);
 }
 
 .reel-overview-area {
@@ -124,7 +124,7 @@
 .reel-overview-thumb {
 	position: absolute;
 	top: 50%;
-	height: var(--space-1-5);
+	height: var(--space-1);
 	border-radius: var(--radius-full);
 	translate: 0 -50%;
 }
@@ -143,8 +143,7 @@
 
 .reel-overview-thumb {
 	min-width: var(--space-3);
-	border: var(--video-reel-line-width) solid var(--text-primary);
-	height: var(--space-3);
+	background: var(--text-primary);
 }
 
 @keyframes video-reel-pulse {
