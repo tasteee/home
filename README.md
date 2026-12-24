@@ -17,7 +17,7 @@ One-time setup: **Settings → Pages → Source → GitHub Actions**.
 
 ## Apps
 
-- **Trim** (`#/trim`): pick a video, scrub the filmstrip, set a start and end, trim, and save it to your phone through the share sheet. Trimming runs in the browser with [Mediabunny](https://mediabunny.dev) (WebCodecs). Nothing is uploaded.
+- **Trim** (`#/trim`): pick a video, find the moment on the reel (zoom in for precision, step frame by frame, change playback speed), set a start and end, preview it, then export and save it to your phone through the share sheet. Shortcuts: Space play, I/O set start/end, ←/→ one frame (Shift for a second), +/− zoom. Trimming runs in the browser with [Mediabunny](https://mediabunny.dev) (WebCodecs). Nothing is uploaded.
 
 ## Add an app
 

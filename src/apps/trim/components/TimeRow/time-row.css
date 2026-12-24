@@ -1,0 +1,66 @@
+.time-row {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--control-height-xs);
+}
+
+.time-row-time {
+	font-family: var(--font-mono);
+	font-size: var(--font-size-sm);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-strong);
+}
+
+.time-row-time.isMuted {
+	color: var(--text-tertiary);
+}
+
+.time-row-time.isEnd {
+	text-align: end;
+}
+
+.time-row-middle {
+	display: flex;
+	justify-content: center;
+	min-width: 0;
+}
+
+.time-row-guide {
+	font-size: var(--font-size-xs);
+	color: var(--text-secondary);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	animation: time-row-in var(--motion-base) var(--ease-enter);
+}
+
+.time-row-clip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1-5);
+	padding: var(--space-0-5) var(--space-2-5);
+	border-radius: var(--radius-full);
+	background: color-mix(in oklab, var(--accent-secondary) 18%, transparent);
+	color: var(--text-strong);
+	font-family: var(--font-mono);
+	font-size: var(--font-size-xs);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	animation: time-row-in var(--motion-base) var(--ease-enter);
+}
+
+.time-row-clip-dot {
+	width: var(--space-1-5);
+	height: var(--space-1-5);
+	border-radius: var(--radius-full);
+	background: var(--accent-secondary);
+}
+
+@keyframes time-row-in {
+	from {
+		opacity: 0;
+		translate: 0 2px;
+	}
+}

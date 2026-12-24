@@ -1,0 +1,196 @@
+.reel {
+	--reel-tile-width: 48px;
+	--reel-tile-height: var(--space-14);
+	--reel-line-width: 2px;
+	--reel-mark-width: 4px;
+	--reel-mark-color: var(--accent-secondary);
+	--reel-ease: var(--motion-base) var(--ease-enter);
+
+	position: relative;
+	padding-block: var(--space-1-5);
+}
+
+.reel-viewport {
+	position: relative;
+	height: var(--reel-tile-height);
+	border-radius: var(--radius-md);
+	cursor: pointer;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* The marks and the playhead knob hang past the tiles.
+   At Fit nothing slides, so the edges stay open too; zoomed,
+   the film is cut cleanly at the sides. */
+.reel-viewport {
+	clip-path: inset(calc(var(--space-1-5) * -1) calc(var(--space-1-5) * -1));
+}
+
+.reel.isZoomed .reel-viewport {
+	clip-path: inset(calc(var(--space-1-5) * -1) 0);
+}
+
+.reel-viewport:focus-visible {
+	outline: 2px solid var(--border-focus);
+	outline-offset: 4px;
+}
+
+.reel.isZoomed .reel-viewport {
+	cursor: grab;
+}
+
+.reel.isZoomed .reel-viewport:active {
+	cursor: grabbing;
+}
+
+/* Shown until the video reports its duration. */
+.reel-placeholder {
+	height: 100%;
+	border-radius: var(--radius-md);
+	background: var(--surface-strong);
+	animation: reel-pulse 1.4s var(--ease-move) infinite alternate;
+}
+
+.reel-track {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	will-change: transform;
+}
+
+.reel.isEasing .reel-track,
+.reel.isEasing .reel-playhead {
+	transition: transform var(--reel-ease);
+}
+
+.reel-tiles {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: var(--radius-md);
+	background: var(--surface-strong);
+}
+
+.reel-tile {
+	position: absolute;
+	inset-block: 0;
+	width: var(--reel-tile-width);
+	background: var(--surface-strong);
+	box-shadow: inset -1px 0 0 color-mix(in oklab, var(--surface-page) 35%, transparent);
+}
+
+.reel-tile-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	pointer-events: none;
+	animation: reel-fade-in var(--motion-base) var(--ease-move);
+}
+
+/* ---- Selection ---- */
+
+.reel-shade {
+	position: absolute;
+	inset-block: 0;
+	background: color-mix(in oklab, var(--surface-page) 68%, transparent);
+	pointer-events: none;
+}
+
+.reel-shade.isBefore {
+	inset-inline-start: 0;
+	width: var(--reel-start);
+	border-start-start-radius: var(--radius-md);
+	border-end-start-radius: var(--radius-md);
+}
+
+.reel-shade.isAfter {
+	inset-inline-start: var(--reel-end);
+	inset-inline-end: 0;
+	border-start-end-radius: var(--radius-md);
+	border-end-end-radius: var(--radius-md);
+}
+
+.reel-window {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: var(--reel-start);
+	width: calc(var(--reel-end) - var(--reel-start));
+	border-block: var(--reel-line-width) solid var(--reel-mark-color);
+	pointer-events: none;
+	animation: reel-fade-in var(--motion-base) var(--ease-move);
+}
+
+.reel-mark {
+	position: absolute;
+	inset-block: calc(var(--space-1) * -1);
+	width: var(--reel-mark-width);
+	border-radius: var(--radius-full);
+	background: var(--reel-mark-color);
+	pointer-events: none;
+	animation: reel-mark-in var(--motion-base) var(--ease-enter);
+}
+
+.reel-mark.isStart {
+	inset-inline-start: var(--reel-start);
+	translate: -50% 0;
+}
+
+.reel-mark.isEnd {
+	inset-inline-start: var(--reel-end);
+	translate: -50% 0;
+}
+
+/* ---- Playhead ---- */
+
+.reel-playhead {
+	position: absolute;
+	inset-block: calc(var(--space-1-5) * -1);
+	inset-inline-start: 0;
+	width: 0;
+	pointer-events: none;
+	will-change: transform;
+}
+
+.reel-playhead::before {
+	content: '';
+	position: absolute;
+	inset-block: 0;
+	width: var(--reel-line-width);
+	border-radius: var(--radius-full);
+	background: var(--text-strong);
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--surface-page) 45%, transparent);
+	translate: -50% 0;
+}
+
+.reel-playhead-knob {
+	position: absolute;
+	top: 0;
+	width: var(--space-2-5);
+	height: var(--space-2-5);
+	border-radius: var(--radius-full);
+	background: var(--text-strong);
+	box-shadow: 0 0 0 2px var(--surface-subtle);
+	translate: -50% -50%;
+}
+
+@keyframes reel-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes reel-mark-in {
+	from {
+		opacity: 0;
+		scale: 1 0.6;
+	}
+}
+
+@keyframes reel-pulse {
+	to {
+		opacity: 0.6;
+	}
+}

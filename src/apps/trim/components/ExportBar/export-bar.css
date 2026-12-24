@@ -1,0 +1,9 @@
+.export-bar {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: var(--space-2);
+}
+
+.export-bar-preview {
+	min-width: calc(var(--space-28) - var(--space-2));
+}

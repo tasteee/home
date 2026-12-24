@@ -7,8 +7,9 @@ const THUMBNAIL_JPEG_QUALITY = 0.72
 
 export type ThumbnailRequestT = {
 	file: File
-	tileTimes: number[]
-	onThumbnail: (tileIndex: number, thumbnailUrl: string) => void
+	thumbnailTimes: number[]
+	onThumbnail: (thumbnailIndex: number, thumbnailUrl: string) => void
+	onFrameRate: (framesPerSecond: number) => void
 }
 
 export type ThumbnailJobT = {
@@ -33,6 +34,22 @@ const getCanvasBlob = async (canvas: AnyCanvasT): Promise<Blob | null> => {
 	})
 }
 
+type VideoTrackT = NonNullable<Awaited<ReturnType<Input['getPrimaryVideoTrack']>>>
+
+// Sampling the first packets is enough to know the frame
+// rate, which frame stepping needs. If it fails, the
+// session keeps its default.
+const FRAME_RATE_SAMPLE_PACKETS = 60
+
+const reportFrameRate = async (videoTrack: VideoTrackT, request: ThumbnailRequestT) => {
+	const packetStats = await videoTrack.computePacketStats(FRAME_RATE_SAMPLE_PACKETS).catch(() => null)
+	const hasPacketStats = packetStats !== null
+	if (!hasPacketStats) return
+	const framesPerSecond = packetStats.averagePacketRate
+	const isUsableRate = Number.isFinite(framesPerSecond) && framesPerSecond > 1
+	if (isUsableRate) request.onFrameRate(framesPerSecond)
+}
+
 const renderThumbnails = async (request: ThumbnailRequestT, jobState: ThumbnailJobStateT) => {
 	const source = new BlobSource(request.file)
 	const input = new Input({ source, formats: ALL_FORMATS })
@@ -41,6 +58,8 @@ const renderThumbnails = async (request: ThumbnailRequestT, jobState: ThumbnailJ
 	if (!hasVideoTrack) return input.dispose()
 	const canDecode = await videoTrack.canDecode()
 	if (!canDecode) return input.dispose()
+	await reportFrameRate(videoTrack, request)
+	if (jobState.isCancelled) return input.dispose()
 
 	const sink = new CanvasSink(videoTrack, {
 		width: THUMBNAIL_WIDTH_PX,
@@ -48,12 +67,12 @@ const renderThumbnails = async (request: ThumbnailRequestT, jobState: ThumbnailJ
 		fit: 'cover',
 	})
 
-	let tileIndex = 0
+	let thumbnailIndex = 0
 
-	for await (const wrappedCanvas of sink.canvasesAtTimestamps(request.tileTimes)) {
+	for await (const wrappedCanvas of sink.canvasesAtTimestamps(request.thumbnailTimes)) {
 		if (jobState.isCancelled) break
-		const currentTileIndex = tileIndex
-		tileIndex += 1
+		const currentThumbnailIndex = thumbnailIndex
+		thumbnailIndex += 1
 		const hasFrame = wrappedCanvas !== null
 		if (!hasFrame) continue
 		const thumbnailBlob = await getCanvasBlob(wrappedCanvas.canvas)
@@ -61,7 +80,7 @@ const renderThumbnails = async (request: ThumbnailRequestT, jobState: ThumbnailJ
 		if (!hasBlob) continue
 		if (jobState.isCancelled) break
 		const thumbnailUrl = URL.createObjectURL(thumbnailBlob)
-		request.onThumbnail(currentTileIndex, thumbnailUrl)
+		request.onThumbnail(currentThumbnailIndex, thumbnailUrl)
 	}
 
 	input.dispose()

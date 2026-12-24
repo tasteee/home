@@ -1,9 +1,8 @@
 import to from 'await-to-js'
-import { createSignal } from 'solid-js'
+import { createMemo, createSignal } from 'solid-js'
 import { createThumbnails } from '../lib/createThumbnails'
 import type { ThumbnailJobT } from '../lib/createThumbnails'
-import { getFilmstripLayout } from '../lib/getFilmstripLayout'
-import type { FilmstripLayoutT } from '../lib/getFilmstripLayout'
+import { getThumbnailTimes, getZoomStops } from '../lib/reelLayout'
 import { saveVideo } from '../lib/saveVideo'
 import { checkIsCancelledError, checkIsFriendlyError, createTrimJob } from '../lib/trimVideo'
 import type { TrimJobT } from '../lib/trimVideo'
@@ -24,6 +23,12 @@ type SeekStateT = {
 // Below this, a playhead at the very end restarts from 0.
 const END_OF_VIDEO_TOLERANCE_SECONDS = 0.05
 
+// Used for frame stepping until the real rate is known.
+const DEFAULT_FRAMES_PER_SECOND = 30
+
+export const PLAYBACK_RATES = [0.25, 0.5, 1, 2, 5]
+const DEFAULT_PLAYBACK_RATE = 1
+
 const GENERIC_FAILURE_MESSAGE = 'Something went wrong while trimming. Try a shorter clip or a different video.'
 
 export const createTrimSession = () => {
@@ -35,7 +40,12 @@ export const createTrimSession = () => {
 	const [isPlaying, setIsPlaying] = createSignal(false)
 	const [startTime, setStartTime] = createSignal<number | null>(null)
 	const [endTime, setEndTime] = createSignal<number | null>(null)
-	const [filmstripLayout, setFilmstripLayout] = createSignal<FilmstripLayoutT | null>(null)
+	const [thumbnailTimes, setThumbnailTimes] = createSignal<number[]>([])
+	const [reelWidth, setReelWidth] = createSignal(0)
+	const [zoom, setZoomSignal] = createSignal(1)
+	const [playbackRate, setPlaybackRateSignal] = createSignal(DEFAULT_PLAYBACK_RATE)
+	const [framesPerSecond, setFramesPerSecond] = createSignal(DEFAULT_FRAMES_PER_SECOND)
+	const [previewEndTime, setPreviewEndTime] = createSignal<number | null>(null)
 	const [thumbnailUrls, setThumbnailUrls] = createSignal<(string | null)[]>([])
 	const [trimProgress, setTrimProgress] = createSignal(0)
 	const [result, setResult] = createSignal<TrimResultT | null>(null)
@@ -86,7 +96,10 @@ export const createTrimSession = () => {
 		setCurrentTime(0)
 		setStartTime(null)
 		setEndTime(null)
-		setFilmstripLayout(null)
+		setThumbnailTimes([])
+		setZoomSignal(1)
+		setFramesPerSecond(DEFAULT_FRAMES_PER_SECOND)
+		setPreviewEndTime(null)
 		seekState.isSeeking = false
 		seekState.pendingTime = null
 	}
@@ -114,20 +127,21 @@ export const createTrimSession = () => {
 
 	// ---- Thumbnails ----
 
-	const handleThumbnail = (tileIndex: number, thumbnailUrl: string) => {
+	const handleThumbnail = (thumbnailIndex: number, thumbnailUrl: string) => {
 		const nextUrls = [...thumbnailUrls()]
-		nextUrls[tileIndex] = thumbnailUrl
+		nextUrls[thumbnailIndex] = thumbnailUrl
 		setThumbnailUrls(nextUrls)
 	}
 
-	const startThumbnails = (file: File, layout: FilmstripLayoutT) => {
-		const emptyUrls = layout.tileTimes.map(() => null)
+	const startThumbnails = (file: File, times: number[]) => {
+		const emptyUrls = times.map(() => null)
 		setThumbnailUrls(emptyUrls)
 
 		thumbnailJob = createThumbnails({
 			file,
-			tileTimes: layout.tileTimes,
+			thumbnailTimes: times,
 			onThumbnail: handleThumbnail,
+			onFrameRate: setFramesPerSecond,
 		})
 	}
 
@@ -140,16 +154,33 @@ export const createTrimSession = () => {
 		if (!isReady) return
 		const hasFiniteDuration = Number.isFinite(element.duration) && element.duration > 0
 		if (!hasFiniteDuration) return
-		const layout = getFilmstripLayout(element.duration)
+		const times = getThumbnailTimes(element.duration)
+		element.playbackRate = playbackRate()
 		setDuration(element.duration)
-		setFilmstripLayout(layout)
-		startThumbnails(file, layout)
+		setThumbnailTimes(times)
+		startThumbnails(file, times)
+	}
+
+	// A preview stops itself at the end mark.
+	const checkPreviewEnd = (element: HTMLVideoElement): boolean => {
+		const previewEnd = previewEndTime()
+		const isPreviewing = previewEnd !== null
+		if (!isPreviewing) return false
+		// Mid-seek, currentTime may still be the old position.
+		const hasReachedEnd = !seekState.isSeeking && element.currentTime >= previewEnd
+		if (!hasReachedEnd) return false
+		element.pause()
+		setPreviewEndTime(null)
+		seekTo(previewEnd)
+		return true
 	}
 
 	const trackPlayback = () => {
 		const element = videoElement
 		const hasElement = element !== null
 		if (!hasElement) return
+		const didStopPreview = checkPreviewEnd(element)
+		if (didStopPreview) return
 		setCurrentTime(element.currentTime)
 		playbackFrameId = requestAnimationFrame(trackPlayback)
 	}
@@ -168,6 +199,11 @@ export const createTrimSession = () => {
 		if (hasElement) setCurrentTime(element.currentTime)
 	}
 
+	const handleEnded = () => {
+		setPreviewEndTime(null)
+		handlePause()
+	}
+
 	const handleSeeked = () => {
 		seekState.isSeeking = false
 		const pendingTime = seekState.pendingTime
@@ -182,7 +218,7 @@ export const createTrimSession = () => {
 		element.addEventListener('loadedmetadata', handleLoadedMetadata)
 		element.addEventListener('play', handlePlay)
 		element.addEventListener('pause', handlePause)
-		element.addEventListener('ended', handlePause)
+		element.addEventListener('ended', handleEnded)
 		element.addEventListener('seeked', handleSeeked)
 	}
 
@@ -191,7 +227,7 @@ export const createTrimSession = () => {
 		element.removeEventListener('loadedmetadata', handleLoadedMetadata)
 		element.removeEventListener('play', handlePlay)
 		element.removeEventListener('pause', handlePause)
-		element.removeEventListener('ended', handlePause)
+		element.removeEventListener('ended', handleEnded)
 		element.removeEventListener('seeked', handleSeeked)
 		const isCurrentElement = videoElement === element
 		if (isCurrentElement) videoElement = null
@@ -231,7 +267,9 @@ export const createTrimSession = () => {
 		element.play().catch((playError: unknown) => console.warn('Trim: playback blocked', playError))
 	}
 
+	// Any pause a person asks for also ends a preview.
 	const pause = () => {
+		setPreviewEndTime(null)
 		const element = videoElement
 		const hasElement = element !== null
 		if (!hasElement) return
@@ -242,6 +280,74 @@ export const createTrimSession = () => {
 		if (isPlaying()) return pause()
 		play()
 	}
+
+	// Steps land on frame boundaries, so repeated steps
+	// never drift between two frames.
+	const stepFrames = (frameCount: number) => {
+		pause()
+		const frameSeconds = 1 / framesPerSecond()
+		const currentFrame = Math.round(currentTime() / frameSeconds)
+		const targetTime = (currentFrame + frameCount) * frameSeconds
+		seekTo(targetTime)
+	}
+
+	const stepSeconds = (seconds: number) => {
+		pause()
+		seekTo(currentTime() + seconds)
+	}
+
+	const setPlaybackRate = (rate: number) => {
+		setPlaybackRateSignal(rate)
+		const element = videoElement
+		const hasElement = element !== null
+		if (hasElement) element.playbackRate = rate
+	}
+
+	const previewClip = () => {
+		const currentStart = startTime()
+		const currentEnd = endTime()
+		const hasRange = currentStart !== null && currentEnd !== null
+		if (!hasRange) return
+		const element = videoElement
+		const hasElement = element !== null
+		if (!hasElement) return
+		element.pause()
+		seekTo(currentStart)
+		setPreviewEndTime(currentEnd)
+		element.play().catch((playError: unknown) => console.warn('Trim: playback blocked', playError))
+	}
+
+	const isPreviewing = () => previewEndTime() !== null
+
+	// ---- Zoom ----
+
+	const zoomStops = createMemo(() => getZoomStops(duration(), reelWidth()))
+
+	const getZoomStopIndex = (): number => {
+		const stops = zoomStops()
+		const exactIndex = stops.indexOf(zoom())
+		const hasExactIndex = exactIndex !== -1
+		if (hasExactIndex) return exactIndex
+		return 0
+	}
+
+	const setZoom = (nextZoom: number) => {
+		const stops = zoomStops()
+		const isAvailable = stops.includes(nextZoom)
+		if (!isAvailable) return
+		setZoomSignal(nextZoom)
+	}
+
+	const zoomBy = (stepCount: number) => {
+		const stops = zoomStops()
+		const nextIndex = Math.min(stops.length - 1, Math.max(0, getZoomStopIndex() + stepCount))
+		setZoomSignal(stops[nextIndex])
+	}
+
+	const zoomIn = () => zoomBy(1)
+	const zoomOut = () => zoomBy(-1)
+	const canZoomIn = () => getZoomStopIndex() < zoomStops().length - 1
+	const canZoomOut = () => getZoomStopIndex() > 0
 
 	// ---- Marks ----
 
@@ -351,8 +457,24 @@ export const createTrimSession = () => {
 		isPlaying,
 		startTime,
 		endTime,
-		filmstripLayout,
+		thumbnailTimes,
 		thumbnailUrls,
+		reelWidth,
+		setReelWidth,
+		zoom,
+		zoomStops,
+		setZoom,
+		zoomIn,
+		zoomOut,
+		canZoomIn,
+		canZoomOut,
+		playbackRate,
+		setPlaybackRate,
+		framesPerSecond,
+		stepFrames,
+		stepSeconds,
+		previewClip,
+		isPreviewing,
 		trimProgress,
 		result,
 		failureMessage,

@@ -1,5 +1,5 @@
 import './video-stage.css'
-import { onCleanup, onMount } from 'solid-js'
+import { Show, onCleanup, onMount } from 'solid-js'
 import type { TrimSessionT } from '../../state/createTrimSession'
 
 type VideoStagePropsT = {
@@ -28,9 +28,16 @@ export const VideoStage = (props: VideoStagePropsT) => {
 		onCleanup(() => props.session.detachVideo(mountedVideo))
 	})
 
+	const playbackRate = () => props.session.playbackRate()
+	const isAtNormalSpeed = () => playbackRate() === 1
+
 	return (
 		<div class='video-stage' onClick={props.session.togglePlay}>
 			<video ref={videoElement} class='video-stage-video' src={videoSource()} playsinline preload='metadata' />
+
+			<Show when={!isAtNormalSpeed()}>
+				<span class='video-stage-speed'>{playbackRate()}× speed</span>
+			</Show>
 		</div>
 	)
 }
