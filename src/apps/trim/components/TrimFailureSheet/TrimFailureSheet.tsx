@@ -24,7 +24,7 @@ export const TrimFailureSheet = (props: TrimFailureSheetPropsT) => {
 			<z-button
 				slot='footer'
 				kind='solid'
-				accent='neutral'
+				tone='neutral'
 				size='lg'
 				is-full-width
 				onClick={props.session.returnToEditor}

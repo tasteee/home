@@ -37,7 +37,7 @@ export const TrimAction = (props: TrimActionPropsT) => {
 				<z-button
 					class='trim-action-button'
 					kind='solid'
-					accent='dom'
+					tone='primary'
 					size='lg'
 					is-full-width
 					onClick={props.session.startTrim}

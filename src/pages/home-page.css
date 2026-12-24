@@ -1,22 +1,22 @@
 .home-page {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-2xl);
+	gap: var(--space-12);
 	width: 100%;
 	max-width: var(--home-content-width);
 	min-height: 100dvh;
 	margin-inline: auto;
-	padding: var(--space-3xl) var(--space-lg);
+	padding: var(--space-16) var(--space-6);
 }
 
 .home-page-apps {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(var(--home-card-min-width), 1fr));
-	gap: var(--space-md);
+	gap: var(--space-3);
 }
 
 .home-page-header {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-xs);
+	gap: var(--space-1);
 }

@@ -3,8 +3,8 @@
 	grid-template-columns: 1fr auto 1fr;
 	align-items: center;
 	flex-shrink: 0;
-	height: var(--spacing-14);
-	padding-inline: var(--space-base);
+	height: var(--space-14);
+	padding-inline: var(--space-4);
 }
 
 .trim-top-bar-back {
@@ -13,18 +13,18 @@
 	justify-content: center;
 	width: var(--control-height-md);
 	height: var(--control-height-md);
-	margin-inline-start: calc(var(--space-sm) * -1);
+	margin-inline-start: calc(var(--space-2) * -1);
 	border-radius: var(--radius-lg);
-	color: var(--foreground);
-	font-size: var(--font-size-h4);
+	color: var(--text-primary);
+	font-size: var(--font-size-xl);
 	transition:
-		background-color var(--duration-fast) var(--easing-standard),
-		scale var(--duration-fast) var(--easing-standard);
+		background-color var(--motion-fast) var(--ease-move),
+		scale var(--motion-fast) var(--ease-move);
 	-webkit-tap-highlight-color: transparent;
 }
 
 .trim-top-bar-back:hover {
-	background: var(--paper-soft);
+	background: var(--surface-subtle);
 }
 
 .trim-top-bar-back:active {
@@ -32,15 +32,15 @@
 }
 
 .trim-top-bar-back:focus-visible {
-	outline: 3px solid var(--focus-ring);
+	outline: 3px solid var(--border-focus);
 	outline-offset: 2px;
 }
 
 .trim-top-bar-title {
 	font-family: var(--font-heading);
-	font-size: var(--font-size-body);
+	font-size: var(--font-size-md);
 	font-weight: var(--font-weight-semibold);
-	color: var(--foreground);
+	color: var(--text-primary);
 }
 
 .trim-top-bar-end {

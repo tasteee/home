@@ -39,7 +39,7 @@ export const TrimResultSheet = (props: TrimResultSheetPropsT) => {
 			<div slot='footer' class='trim-result-sheet-actions'>
 				<z-button
 					kind='solid'
-					accent='dom'
+					tone='primary'
 					size='lg'
 					is-full-width
 					is-loading={props.session.isSaving()}
@@ -48,7 +48,7 @@ export const TrimResultSheet = (props: TrimResultSheetPropsT) => {
 					Save video
 				</z-button>
 
-				<z-button kind='ghost' accent='neutral' size='lg' is-full-width onClick={props.session.returnToEditor}>
+				<z-button kind='ghost' tone='neutral' size='lg' is-full-width onClick={props.session.returnToEditor}>
 					Back to editor
 				</z-button>
 			</div>

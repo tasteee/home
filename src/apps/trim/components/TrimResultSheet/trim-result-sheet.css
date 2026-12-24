@@ -1,7 +1,7 @@
 .trim-result-sheet {
 	display: flex;
 	justify-content: center;
-	padding-block: var(--space-sm);
+	padding-block: var(--space-2);
 }
 
 .trim-result-sheet-video {
@@ -9,12 +9,12 @@
 	max-width: 100%;
 	max-height: 40dvh;
 	border-radius: var(--radius-xl);
-	background: var(--paper-soft);
+	background: var(--surface-subtle);
 }
 
 .trim-result-sheet-actions {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-sm);
+	gap: var(--space-2);
 	width: 100%;
 }

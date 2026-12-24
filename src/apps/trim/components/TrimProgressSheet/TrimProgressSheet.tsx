@@ -19,9 +19,9 @@ export const TrimProgressSheet = (props: TrimProgressSheetPropsT) => {
 	}
 
 	return (
-		<z-sheet side='bottom' heading='Trimming' has-close='false' is-static is-open={isOpen()} on:close={handleClose}>
+		<z-sheet side='bottom' heading='Trimming' is-close-hidden is-static is-open={isOpen()} on:close={handleClose}>
 			<div class='trim-progress-sheet'>
-				<z-progress value={percent()} max={100} accent='dom' />
+				<z-progress value={percent()} max={100} tone='primary' />
 
 				<div class='trim-progress-sheet-row'>
 					<span class='trim-progress-sheet-note'>Keep this screen open.</span>
@@ -32,7 +32,7 @@ export const TrimProgressSheet = (props: TrimProgressSheetPropsT) => {
 			<z-button
 				slot='footer'
 				kind='ghost'
-				accent='neutral'
+				tone='neutral'
 				size='lg'
 				is-full-width
 				onClick={props.session.cancelTrim}
