@@ -35,13 +35,15 @@
 	height: 100%;
 	overflow: hidden;
 	border-radius: var(--radius-md);
-	background: var(--surface-subtle);
+	/* A darker neutral than the page, so the reel area before
+	   the first frame and past the last still reads as reel. */
+	background: var(--surface-strong);
 }
 
 .video-reel-track {
 	position: absolute;
 	inset-block: 0;
-	background: var(--surface-strong);
+	background: var(--border-strong);
 	pointer-events: none;
 }
 
