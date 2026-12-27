@@ -1,3 +1,5 @@
+import '../ExportProgressSheet/export-progress-sheet.css'
+import { EXPORT_DRAWER_BELOW } from '../../lib/exportOverlay'
 import type { TrimSessionT } from '../../state/createTrimSession'
 
 type ExportFailureSheetPropsT = {
@@ -14,8 +16,9 @@ export const ExportFailureSheet = (props: ExportFailureSheetPropsT) => {
 	}
 
 	return (
-		<z-sheet
-			side='bottom'
+		<z-dialog
+			drawer-below={EXPORT_DRAWER_BELOW}
+			size='sm'
 			heading="Couldn't export this clip"
 			description={props.session.failureMessage()}
 			is-open={isOpen()}
@@ -23,6 +26,7 @@ export const ExportFailureSheet = (props: ExportFailureSheetPropsT) => {
 		>
 			<z-button
 				slot='footer'
+			class='export-dialog-footer-button'
 				kind='solid'
 				tone='neutral'
 				size='lg'
@@ -31,6 +35,6 @@ export const ExportFailureSheet = (props: ExportFailureSheetPropsT) => {
 			>
 				Back to editor
 			</z-button>
-		</z-sheet>
+		</z-dialog>
 	)
 }

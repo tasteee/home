@@ -1,6 +1,7 @@
 import './export-result-sheet.css'
 import { Show } from 'solid-js'
 import { formatClipLength, formatFileSize } from '../../lib/formatTime'
+import { EXPORT_DRAWER_BELOW } from '../../lib/exportOverlay'
 import type { ExportResultT, TrimSessionT } from '../../state/createTrimSession'
 
 type ExportResultSheetPropsT = {
@@ -31,7 +32,14 @@ export const ExportResultSheet = (props: ExportResultSheetPropsT) => {
 	}
 
 	return (
-		<z-sheet side='bottom' heading={`Your ${formatLabel()} is ready`} description={summary()} is-open={isOpen()} on:close={handleClose}>
+		<z-dialog
+			drawer-below={EXPORT_DRAWER_BELOW}
+			size='md'
+			heading={`Your ${formatLabel()} is ready`}
+			description={summary()}
+			is-open={isOpen()}
+			on:close={handleClose}
+		>
 			<div class='export-result-sheet'>
 				<Show when={hasResultUrl()}>
 					<Show
@@ -59,6 +67,6 @@ export const ExportResultSheet = (props: ExportResultSheetPropsT) => {
 					Back to editor
 				</z-button>
 			</div>
-		</z-sheet>
+		</z-dialog>
 	)
 }
