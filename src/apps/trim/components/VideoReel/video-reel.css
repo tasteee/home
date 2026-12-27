@@ -35,7 +35,14 @@
 	height: 100%;
 	overflow: hidden;
 	border-radius: var(--radius-md);
+	background: var(--surface-subtle);
+}
+
+.video-reel-track {
+	position: absolute;
+	inset-block: 0;
 	background: var(--surface-strong);
+	pointer-events: none;
 }
 
 .video-reel-tile {
@@ -90,10 +97,12 @@
 	translate: -100% 0;
 }
 
-/* The light edge keeps the playhead visible on dark frames. */
+/* Always dead center; the reel moves, not the playhead. The
+   light edge keeps it visible on dark frames. */
 .video-reel-playhead {
 	position: absolute;
 	inset-block: 0;
+	left: 50%;
 	width: calc(var(--video-reel-line-width) * 1.5);
 	background: var(--text-primary);
 	box-shadow: 0 0 0 1px var(--surface-page);

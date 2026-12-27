@@ -15,11 +15,6 @@ export const getVisibleSeconds = (duration: number, zoomStep: number): number =>
 	return duration / 2 ** zoomStep
 }
 
-export const clampViewStart = (viewStart: number, duration: number, visibleSeconds: number): number => {
-	const latestViewStart = Math.max(0, duration - visibleSeconds)
-	return Math.min(latestViewStart, Math.max(0, viewStart))
-}
-
 // Tiles sit on a fixed grid in video time, so panning reuses
 // them. One extra on each side hides the seams.
 export const getVisibleTileIndexes = (

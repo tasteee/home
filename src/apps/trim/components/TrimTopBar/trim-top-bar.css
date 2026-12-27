@@ -39,3 +39,7 @@
 .trim-top-bar-title {
 	margin-inline-end: auto;
 }
+
+.trim-top-bar-capture {
+	font-size: var(--font-size-md);
+}

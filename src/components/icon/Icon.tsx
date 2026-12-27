@@ -1,5 +1,6 @@
 import './icon.css'
 import arrowLeftIcon from '@phosphor-icons/core/bold/arrow-left-bold.svg?raw'
+import cameraIcon from '@phosphor-icons/core/bold/camera-bold.svg?raw'
 import checkIcon from '@phosphor-icons/core/bold/check-bold.svg?raw'
 import filmStripIcon from '@phosphor-icons/core/bold/film-strip-bold.svg?raw'
 import caretDownIcon from '@phosphor-icons/core/bold/caret-down-bold.svg?raw'
@@ -12,11 +13,16 @@ import scissorsIcon from '@phosphor-icons/core/bold/scissors-bold.svg?raw'
 import warningIcon from '@phosphor-icons/core/bold/warning-circle-bold.svg?raw'
 import skipBackIcon from '@phosphor-icons/core/bold/skip-back-bold.svg?raw'
 import pauseIcon from '@phosphor-icons/core/fill/pause-fill.svg?raw'
+import caretLeftFillIcon from '@phosphor-icons/core/fill/caret-left-fill.svg?raw'
+import caretRightFillIcon from '@phosphor-icons/core/fill/caret-right-fill.svg?raw'
 import playIcon from '@phosphor-icons/core/fill/play-fill.svg?raw'
 
 const iconMarkupByName = {
 	'arrow-left': arrowLeftIcon,
+	camera: cameraIcon,
 	'caret-down': caretDownIcon,
+	'caret-left-fill': caretLeftFillIcon,
+	'caret-right-fill': caretRightFillIcon,
 	check: checkIcon,
 	export: exportIcon,
 	'film-strip': filmStripIcon,

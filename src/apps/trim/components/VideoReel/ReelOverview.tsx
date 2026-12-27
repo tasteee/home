@@ -6,7 +6,8 @@ type ReelOverviewPropsT = {
 }
 
 // A thin map of the whole video, shown while zoomed in. The
-// thumb is the part on the reel; drag it to look elsewhere.
+// thumb is the part on the reel; drag it to move the playhead
+// there, and the reel follows.
 export const ReelOverview = (props: ReelOverviewPropsT) => {
 	const isZoomed = () => props.session.zoomStep() > 0
 	const toPercent = (seconds: number) => `${(seconds / props.session.duration()) * 100}%`
@@ -15,11 +16,17 @@ export const ReelOverview = (props: ReelOverviewPropsT) => {
 	const clipEnd = () => props.session.endTime() ?? props.session.duration()
 	const hasMarker = () => props.session.startTime() !== null || props.session.endTime() !== null
 
+	// Near the ends part of the reel is empty, so the thumb
+	// only covers the stretch of video actually on screen.
+	const thumbStart = () => Math.max(0, props.session.viewStart())
+	const thumbEnd = () => Math.min(props.session.duration(), props.session.viewStart() + props.session.visibleSeconds())
+
 	const panToPointer = (event: PointerEvent) => {
 		const overviewElement = event.currentTarget as HTMLDivElement
 		const bounds = overviewElement.getBoundingClientRect()
 		const pointerTime = ((event.clientX - bounds.left) / bounds.width) * props.session.duration()
-		props.session.panReelTo(pointerTime - props.session.visibleSeconds() / 2)
+		props.session.pause()
+		props.session.seekTo(pointerTime)
 	}
 
 	const handlePointerDown = (event: PointerEvent) => {
@@ -49,7 +56,7 @@ export const ReelOverview = (props: ReelOverviewPropsT) => {
 
 					<div
 						class='reel-overview-thumb'
-						style={{ left: toPercent(props.session.viewStart()), width: toPercent(props.session.visibleSeconds()) }}
+						style={{ left: toPercent(thumbStart()), width: toPercent(thumbEnd() - thumbStart()) }}
 					/>
 				</div>
 			</Show>
