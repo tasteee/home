@@ -2,7 +2,7 @@ import to from 'await-to-js'
 
 export type SaveOutcomeT = 'shared' | 'downloaded' | 'dismissed'
 
-const downloadFile = (file: File) => {
+export const downloadFile = (file: File) => {
 	const fileUrl = URL.createObjectURL(file)
 	const link = document.createElement('a')
 	link.href = fileUrl

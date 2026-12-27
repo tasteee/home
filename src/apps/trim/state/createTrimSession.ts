@@ -6,7 +6,8 @@ import { createGifJob } from '../lib/exportGif'
 import { checkIsCancelledError, checkIsFriendlyError } from '../lib/exportJob'
 import type { ExportFormatT, ExportJobT } from '../lib/exportJob'
 import { createMp4Job } from '../lib/exportMp4'
-import { clampViewStart, getMaxZoomStep, getVisibleSeconds } from '../lib/reelViewport'
+import { getMaxZoomStep, getVisibleSeconds } from '../lib/reelViewport'
+import { captureFrame } from '../lib/captureFrame'
 import { saveFile } from '../lib/saveFile'
 
 export type TrimPhaseT = 'picking' | 'editing' | 'exporting' | 'done' | 'failed'
@@ -48,7 +49,6 @@ export const createTrimSession = () => {
 	const [playbackRate, setPlaybackRateSignal] = createSignal(1)
 	const [frameSeconds, setFrameSeconds] = createSignal(DEFAULT_FRAME_SECONDS)
 	const [zoomStep, setZoomStepSignal] = createSignal(0)
-	const [viewStart, setViewStart] = createSignal(0)
 	const [thumbnailVersion, setThumbnailVersion] = createSignal(0)
 	const [exportFormat, setExportFormat] = createSignal<ExportFormatT>('mp4')
 	const [exportProgress, setExportProgress] = createSignal(0)
@@ -95,7 +95,6 @@ export const createTrimSession = () => {
 		setEndTime(null)
 		setFrameSeconds(DEFAULT_FRAME_SECONDS)
 		setZoomStepSignal(0)
-		setViewStart(0)
 		seekState.isSeeking = false
 		seekState.pendingTime = null
 	}
@@ -138,32 +137,16 @@ export const createTrimSession = () => {
 	const maxZoomStep = () => getMaxZoomStep(duration())
 	const visibleSeconds = () => getVisibleSeconds(duration(), zoomStep())
 
-	const panReelTo = (nextViewStart: number) => {
-		setViewStart(clampViewStart(nextViewStart, duration(), visibleSeconds()))
-	}
+	// The playhead never moves: it sits in the center of the
+	// reel and the video slides under it. So the view is always
+	// derived from the playhead, and moving the view means
+	// seeking. Near the very start or end, part of the reel
+	// is empty, the way it is in phone video editors.
+	const viewStart = () => currentTime() - visibleSeconds() / 2
 
-	// Zooming centers on the playhead, since that's the spot
-	// being fine-tuned.
 	const setZoomStep = (nextZoomStep: number) => {
 		const clampedZoomStep = Math.min(maxZoomStep(), Math.max(0, nextZoomStep))
 		setZoomStepSignal(clampedZoomStep)
-		panReelTo(currentTime() - visibleSeconds() / 2)
-	}
-
-	const revealTime = (time: number) => {
-		const isBeforeView = time < viewStart()
-		const isAfterView = time > viewStart() + visibleSeconds()
-		const isInView = !isBeforeView && !isAfterView
-		if (isInView) return
-		panReelTo(time - visibleSeconds() / 2)
-	}
-
-	// During playback the reel turns like a page, so frames
-	// hold still long enough to look at.
-	const followPlayhead = (time: number) => {
-		const isInView = time >= viewStart() && time <= viewStart() + visibleSeconds()
-		if (isInView) return
-		panReelTo(time)
 	}
 
 	// ---- Video element ----
@@ -197,7 +180,6 @@ export const createTrimSession = () => {
 		if (!hasElement) return
 		loopAtClipEnd(element)
 		setCurrentTime(element.currentTime)
-		followPlayhead(element.currentTime)
 		playbackFrameId = requestAnimationFrame(trackPlayback)
 	}
 
@@ -279,7 +261,6 @@ export const createTrimSession = () => {
 
 	const jumpTo = (time: number) => {
 		seekTo(time)
-		revealTime(currentTime())
 	}
 
 	const stepFrames = (frameCount: number) => {
@@ -326,6 +307,16 @@ export const createTrimSession = () => {
 	const togglePlay = () => {
 		if (isPlaying()) return pause()
 		play()
+	}
+
+	// ---- Frame capture ----
+
+	const captureCurrentFrame = async (): Promise<boolean> => {
+		const element = videoElement
+		const file = sourceFile()
+		const isReady = element !== null && file !== null
+		if (!isReady) return false
+		return captureFrame(element, file.name)
 	}
 
 	// ---- Marks ----
@@ -462,10 +453,10 @@ export const createTrimSession = () => {
 		detachVideo,
 		seekTo,
 		jumpTo,
+		captureCurrentFrame,
 		stepFrames,
 		setPlaybackRate,
 		setZoomStep,
-		panReelTo,
 		requestThumbnails,
 		getThumbnailUrl,
 		play,
