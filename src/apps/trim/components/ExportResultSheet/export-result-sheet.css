@@ -18,3 +18,20 @@
 	gap: var(--space-2);
 	width: 100%;
 }
+
+/* In the desktop dialog the actions sit side by side at the
+   end, primary last, the way dialog buttons usually read. */
+@media (min-width: 768px) {
+	.export-result-sheet-actions {
+		flex-direction: row-reverse;
+		justify-content: flex-start;
+	}
+
+	.export-result-sheet-actions z-button {
+		width: auto;
+	}
+
+	.export-result-sheet-media {
+		max-height: 50dvh;
+	}
+}

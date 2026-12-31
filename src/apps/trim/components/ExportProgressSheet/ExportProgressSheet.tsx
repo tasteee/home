@@ -1,4 +1,5 @@
 import './export-progress-sheet.css'
+import { EXPORT_DRAWER_BELOW } from '../../lib/exportOverlay'
 import type { TrimSessionT } from '../../state/createTrimSession'
 
 type ExportProgressSheetPropsT = {
@@ -13,7 +14,7 @@ export const ExportProgressSheet = (props: ExportProgressSheetPropsT) => {
 	const heading = () => `Exporting ${props.session.exportFormat().toUpperCase()}`
 
 	// Escape closes native dialogs. Treat that as cancel so the
-	// sheet and the work never disagree.
+	// dialog and the work never disagree.
 	const handleClose = () => {
 		const isStillExporting = props.session.phase() === 'exporting'
 		if (!isStillExporting) return
@@ -21,7 +22,15 @@ export const ExportProgressSheet = (props: ExportProgressSheetPropsT) => {
 	}
 
 	return (
-		<z-sheet side='bottom' heading={heading()} is-close-hidden is-static is-open={isOpen()} on:close={handleClose}>
+		<z-dialog
+			drawer-below={EXPORT_DRAWER_BELOW}
+			size='sm'
+			heading={heading()}
+			is-close-hidden
+			is-static
+			is-open={isOpen()}
+			on:close={handleClose}
+		>
 			<div class='export-progress-sheet'>
 				<z-progress value={percent()} max={100} tone='primary' />
 
@@ -33,6 +42,7 @@ export const ExportProgressSheet = (props: ExportProgressSheetPropsT) => {
 
 			<z-button
 				slot='footer'
+			class='export-dialog-footer-button'
 				kind='ghost'
 				tone='neutral'
 				size='lg'
@@ -41,6 +51,6 @@ export const ExportProgressSheet = (props: ExportProgressSheetPropsT) => {
 			>
 				Cancel
 			</z-button>
-		</z-sheet>
+		</z-dialog>
 	)
 }

@@ -23,3 +23,12 @@
 	font-variant-numeric: tabular-nums;
 	color: var(--text-primary);
 }
+
+/* Shared by the export dialogs. A lone footer button fills
+   the phone drawer, but sits at the end in the desktop dialog. */
+@media (min-width: 768px) {
+	.export-dialog-footer-button {
+		width: auto;
+		margin-inline-start: auto;
+	}
+}

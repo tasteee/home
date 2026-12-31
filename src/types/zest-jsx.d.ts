@@ -11,6 +11,7 @@ type ZestElementAttributesT = {
 type ZestIntrinsicElementsT = {
 	'z-badge': ZestElementAttributesT
 	'z-button': ZestElementAttributesT
+	'z-dialog': ZestElementAttributesT
 	'z-display': ZestElementAttributesT
 	'z-empty-state': ZestElementAttributesT
 	'z-eyebrow': ZestElementAttributesT
